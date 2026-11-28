@@ -12,6 +12,7 @@ Aplicar, na prática, conhecimentos de engenharia de software, análise de requi
 
 ## 📚 Documentação do projeto
 
+- **[Metodologia Scrum e fluxo de trabalho](Docs/gestao/metodologia-scrum.md)** — organização do MVP em Sprints, responsabilidades, eventos, artefatos e critérios para concluir uma entrega.
 - **[Requisitos e escopo do MVP](Docs/requisitos/escopo-mvp.md)** — RFs, RNFs, regras de negócio, funcionalidades dentro e fora do MVP, critérios gerais de aceite, rastreabilidade e pendências de validação.
 - **[Arquitetura do UatiAppy](Docs/arquitetura/README.md)** — stack tecnológica, decisões arquiteturais, diagrama e responsabilidades dos componentes.
 
@@ -58,7 +59,9 @@ Funcionalidades como grupos, anexos, edição/exclusão de mensagens e notifica�
 
 ## 👥 Organização da equipe
 
-As atividades são acompanhadas por meio das **GitHub Issues** e pull requests. Antes de abrir uma nova Issue, verifique se já existe uma tarefa equivalente e consulte a documentação de requisitos e arquitetura para manter o trabalho alinhado ao MVP e à stack definida.
+A equipe utiliza o **Scrum**, framework ágil e iterativo/incremental, para organizar o desenvolvimento do UatiAppy em Sprints. O Product Owner prioriza o Product Backlog; a equipe seleciona e executa o trabalho do Sprint; e o incremento é acompanhado por meio de GitHub Issues, Pull Requests, revisão do SQA e validação do TechLead.
+
+O trabalho segue o ciclo: **Product Backlog → Sprint Planning → desenvolvimento e acompanhamento → revisão/testes → Sprint Review → Sprint Retrospective → próximo Sprint**. O incremento só é considerado integrado após os critérios de aceite e verificações obrigatórias serem atendidos e a Pull Request ser aprovada e mesclada em `main`. Consulte [Metodologia Scrum e fluxo de trabalho](Docs/gestao/metodologia-scrum.md) para as regras da equipe.
 
 ## 📌 Resultados esperados
 
