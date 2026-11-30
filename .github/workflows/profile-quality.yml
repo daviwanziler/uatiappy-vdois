@@ -37,7 +37,7 @@ jobs:
         with:
           version: latest
       - name: Start disposable local Supabase stack
-        run: supabase start -x studio,edge-runtime,logflare,vector
+        run: supabase start -x studio,edge-runtime,logflare,vector,mailpit
       - name: Apply migrations and execute pgTAP
         run: supabase test db
       - name: Stop local Supabase stack
