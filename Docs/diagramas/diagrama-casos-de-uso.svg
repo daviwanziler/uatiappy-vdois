@@ -1,116 +1,121 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1300" viewBox="0 0 1900 1300" role="img" aria-labelledby="title desc">
+  <title id="title">UatiAppy — Diagrama de Casos de Uso</title>
+  <desc id="desc">Diagrama UML com os atores Funcionário e Administrador e os casos de uso definidos no escopo do MVP.</desc>
   <defs>
     <style>
-      .title{font:700 34px Arial,sans-serif;fill:#172b4d}
-      .actor{font:600 22px Arial,sans-serif;fill:#172b4d}
-      .uc{font:18px Arial,sans-serif;fill:#172b4d}
-      .stereotype{font:16px Arial,sans-serif;fill:#344563}
-      .boundary{fill:#fff;stroke:#344563;stroke-width:2.5}
-      .employee{fill:#f5f9ff;stroke:#2563eb;stroke-width:2.5}
+      .page{fill:#fff}.boundary{fill:#fff;stroke:#334155;stroke-width:3}
+      .heading{font:700 34px Arial,sans-serif;fill:#172b4d}
+      .actor-label{font:700 23px Arial,sans-serif;fill:#172b4d}
+      .uc-label{font:19px Arial,sans-serif;fill:#172b4d}
+      .stereo{font:italic 17px Arial,sans-serif;fill:#334155}
+      .employee{fill:#f4f8ff;stroke:#2563eb;stroke-width:2.5}
       .admin{fill:#faf5ff;stroke:#7c3aed;stroke-width:2.5}
-      .shared{fill:#fff9e8;stroke:#d97706;stroke-width:2.5}
-      .association{stroke:#344563;stroke-width:2;fill:none}
-      .include{stroke:#475569;stroke-width:2;stroke-dasharray:9 7;fill:none;marker-end:url(#arrow)}
+      .shared{fill:#fff8e8;stroke:#b7791f;stroke-width:2.5}
+      .association{fill:none;stroke:#334155;stroke-width:2.2}
+      .include{fill:none;stroke:#475569;stroke-width:2.4;stroke-dasharray:10 7;marker-end:url(#arrow)}
     </style>
-    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
-      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M1 1 L11 6 L1 11 z" fill="#475569"/>
     </marker>
   </defs>
-  <rect width="1600" height="1000" fill="#ffffff"/>
-  <text x="800" y="55" text-anchor="middle" class="title">Diagrama de Casos de Uso — UatiAppy</text>
-  <rect x="285" y="105" width="1030" height="820" rx="10" class="boundary"/>
-  <text x="800" y="145" text-anchor="middle" class="title" style="font-size:28px">UatiAppy</text>
+  <rect class="page" width="1900" height="1300"/>
+  <text x="950" y="55" text-anchor="middle" class="heading">Diagrama de Casos de Uso — UatiAppy</text>
 
-  <!-- Atores -->
-  <g transform="translate(125 485)" stroke="#172b4d" stroke-width="3" fill="none">
-    <circle cx="0" cy="-55" r="18"/>
-    <path d="M0 -37 V35 M-32 -10 H32 M0 35 L-27 82 M0 35 L27 82"/>
-  </g>
-  <text x="125" y="600" text-anchor="middle" class="actor">Funcionário</text>
-  <g transform="translate(1475 485)" stroke="#172b4d" stroke-width="3" fill="none">
-    <circle cx="0" cy="-55" r="18"/>
-    <path d="M0 -37 V35 M-32 -10 H32 M0 35 L-27 82 M0 35 L27 82"/>
-  </g>
-  <text x="1475" y="600" text-anchor="middle" class="actor">Administrador</text>
+  <!-- System boundary -->
+  <rect x="235" y="105" width="1430" height="1125" rx="8" class="boundary"/>
+  <text x="950" y="155" text-anchor="middle" class="heading" style="font-size:30px">UatiAppy</text>
 
-  <!-- Associações do funcionário -->
+  <!-- Actors -->
+  <g transform="translate(105 650)" stroke="#172b4d" stroke-width="3" fill="none">
+    <circle cx="0" cy="-58" r="19"/>
+    <path d="M0 -39 V38 M-34 -8 H34 M0 38 L-29 88 M0 38 L29 88"/>
+  </g>
+  <text x="105" y="765" text-anchor="middle" class="actor-label">Funcionário</text>
+  <g transform="translate(1795 650)" stroke="#172b4d" stroke-width="3" fill="none">
+    <circle cx="0" cy="-58" r="19"/>
+    <path d="M0 -39 V38 M-34 -8 H34 M0 38 L-29 88 M0 38 L29 88"/>
+  </g>
+  <text x="1795" y="765" text-anchor="middle" class="actor-label">Administrador</text>
+
+  <!-- Employee associations -->
   <g class="association">
-    <path d="M157 485 L350 220"/>
-    <path d="M157 485 L350 350"/>
-    <path d="M157 485 L350 480"/>
-    <path d="M157 485 L350 610"/>
-    <path d="M157 485 L350 740"/>
-    <path d="M157 485 L790 820"/>
-    <path d="M157 485 L790 690"/>
-    <path d="M157 485 L790 360"/>
-    <path d="M157 485 L790 500"/>
+    <path d="M139 612 L420 285"/>
+    <path d="M139 620 L420 405"/>
+    <path d="M139 630 L420 525"/>
+    <path d="M139 640 L420 645"/>
+    <path d="M139 650 L420 765"/>
+    <path d="M139 660 L420 885"/>
+    <path d="M139 670 L420 1005"/>
+    <path d="M139 680 L420 1125"/>
+    <path d="M139 642 L805 205"/>
   </g>
 
-  <!-- Associações do administrador -->
+  <!-- Administrator associations -->
   <g class="association">
-    <path d="M1443 485 L1250 220"/>
-    <path d="M1443 485 L1250 350"/>
-    <path d="M1443 485 L1250 480"/>
-    <path d="M1443 485 L1250 610"/>
-    <path d="M1443 485 L1250 740"/>
-    <path d="M1443 485 L810 500"/>
+    <path d="M1761 612 L1480 285"/>
+    <path d="M1761 620 L1480 405"/>
+    <path d="M1761 630 L1480 555"/>
+    <path d="M1761 650 L1480 735"/>
+    <path d="M1761 660 L1480 855"/>
+    <path d="M1761 670 L1480 975"/>
+    <path d="M1761 642 L1095 205"/>
   </g>
 
-  <!-- Casos de uso do funcionário -->
+  <!-- Shared login -->
+  <ellipse cx="950" cy="205" rx="145" ry="48" class="shared"/>
+  <text x="950" y="212" text-anchor="middle" class="uc-label" font-weight="700">Realizar login</text>
+
+  <!-- Employee use cases -->
   <g>
-    <ellipse cx="500" cy="220" rx="150" ry="42" class="employee"/>
-    <text x="500" y="227" text-anchor="middle" class="uc">Visualizar perfil básico</text>
+    <ellipse cx="570" cy="285" rx="150" ry="42" class="employee"/>
+    <text x="570" y="292" text-anchor="middle" class="uc-label">Visualizar perfil básico</text>
 
-    <ellipse cx="500" cy="350" rx="150" ry="48" class="employee"/>
-    <text x="500" y="345" text-anchor="middle" class="uc"><tspan x="500">Iniciar ou acessar</tspan><tspan x="500" dy="23">conversa individual</tspan></text>
+    <ellipse cx="570" cy="405" rx="150" ry="46" class="employee"/>
+    <text x="570" y="399" text-anchor="middle" class="uc-label"><tspan x="570">Iniciar ou acessar</tspan><tspan x="570" dy="24">conversa individual</tspan></text>
 
-    <ellipse cx="500" cy="480" rx="150" ry="42" class="employee"/>
-    <text x="500" y="487" text-anchor="middle" class="uc">Enviar mensagem de texto</text>
+    <ellipse cx="570" cy="525" rx="150" ry="42" class="employee"/>
+    <text x="570" y="532" text-anchor="middle" class="uc-label">Enviar mensagem de texto</text>
 
-    <ellipse cx="500" cy="610" rx="150" ry="48" class="employee"/>
-    <text x="500" y="605" text-anchor="middle" class="uc"><tspan x="500">Receber mensagem</tspan><tspan x="500" dy="23">de texto</tspan></text>
+    <ellipse cx="570" cy="645" rx="150" ry="46" class="employee"/>
+    <text x="570" y="639" text-anchor="middle" class="uc-label"><tspan x="570">Receber mensagem</tspan><tspan x="570" dy="24">de texto</tspan></text>
 
-    <ellipse cx="500" cy="740" rx="150" ry="42" class="employee"/>
-    <text x="500" y="747" text-anchor="middle" class="uc">Consultar histórico</text>
+    <ellipse cx="570" cy="765" rx="150" ry="42" class="employee"/>
+    <text x="570" y="772" text-anchor="middle" class="uc-label">Consultar histórico</text>
 
-    <ellipse cx="930" cy="360" rx="155" ry="48" class="employee"/>
-    <text x="930" y="355" text-anchor="middle" class="uc"><tspan x="930">Consultar estado</tspan><tspan x="930" dy="23">da mensagem</tspan></text>
+    <ellipse cx="570" cy="885" rx="150" ry="46" class="employee"/>
+    <text x="570" y="879" text-anchor="middle" class="uc-label"><tspan x="570">Consultar estado</tspan><tspan x="570" dy="24">da mensagem</tspan></text>
 
-    <ellipse cx="930" cy="690" rx="155" ry="48" class="employee"/>
-    <text x="930" y="685" text-anchor="middle" class="uc"><tspan x="930">Visualizar falha</tspan><tspan x="930" dy="23">de envio</tspan></text>
+    <ellipse cx="570" cy="1005" rx="150" ry="46" class="employee"/>
+    <text x="570" y="999" text-anchor="middle" class="uc-label"><tspan x="570">Visualizar falha</tspan><tspan x="570" dy="24">de envio</tspan></text>
 
-    <ellipse cx="930" cy="820" rx="155" ry="42" class="employee"/>
-    <text x="930" y="827" text-anchor="middle" class="uc">Realizar logout</text>
+    <ellipse cx="570" cy="1125" rx="150" ry="42" class="employee"/>
+    <text x="570" y="1132" text-anchor="middle" class="uc-label">Realizar logout</text>
   </g>
 
-  <!-- Caso de uso compartilhado -->
-  <ellipse cx="800" cy="500" rx="145" ry="48" class="shared"/>
-  <text x="800" y="507" text-anchor="middle" class="uc" style="font-weight:700">Realizar login</text>
-
-  <!-- Casos de uso do administrador -->
+  <!-- Administrator use cases -->
   <g>
-    <ellipse cx="1100" cy="220" rx="150" ry="42" class="admin"/>
-    <text x="1100" y="227" text-anchor="middle" class="uc">Cadastrar funcionário</text>
+    <ellipse cx="1330" cy="285" rx="150" ry="42" class="admin"/>
+    <text x="1330" y="292" text-anchor="middle" class="uc-label">Cadastrar funcionário</text>
 
-    <ellipse cx="1100" cy="350" rx="150" ry="42" class="admin"/>
-    <text x="1100" y="357" text-anchor="middle" class="uc">Definir senha inicial</text>
+    <ellipse cx="1330" cy="405" rx="150" ry="42" class="admin"/>
+    <text x="1330" y="412" text-anchor="middle" class="uc-label">Definir senha inicial</text>
 
-    <ellipse cx="1100" cy="480" rx="150" ry="48" class="admin"/>
-    <text x="1100" y="475" text-anchor="middle" class="uc"><tspan x="1100">Gerenciar contas de</tspan><tspan x="1100" dy="23">funcionários</tspan></text>
+    <ellipse cx="1330" cy="555" rx="160" ry="48" class="admin"/>
+    <text x="1330" y="549" text-anchor="middle" class="uc-label"><tspan x="1330">Gerenciar contas de</tspan><tspan x="1330" dy="24">funcionários</tspan></text>
 
-    <ellipse cx="1100" cy="610" rx="150" ry="42" class="admin"/>
-    <text x="1100" y="617" text-anchor="middle" class="uc">Redefinir senha</text>
+    <ellipse cx="1330" cy="735" rx="150" ry="42" class="admin"/>
+    <text x="1330" y="742" text-anchor="middle" class="uc-label">Redefinir senha</text>
 
-    <ellipse cx="1100" cy="740" rx="150" ry="42" class="admin"/>
-    <text x="1100" y="747" text-anchor="middle" class="uc">Bloquear conta</text>
+    <ellipse cx="1330" cy="855" rx="150" ry="42" class="admin"/>
+    <text x="1330" y="862" text-anchor="middle" class="uc-label">Bloquear conta</text>
 
-    <ellipse cx="1100" cy="850" rx="150" ry="42" class="admin"/>
-    <text x="1100" y="857" text-anchor="middle" class="uc">Desativar conta</text>
+    <ellipse cx="1330" cy="975" rx="150" ry="42" class="admin"/>
+    <text x="1330" y="982" text-anchor="middle" class="uc-label">Desativar conta</text>
   </g>
 
-  <!-- Relacionamentos include -->
-  <path d="M1010 448 C980 390 985 280 1000 242" class="include"/>
-  <text x="963" y="335" class="stereotype" transform="rotate(-80 963 335)">&lt;&lt;include&gt;&gt;</text>
-  <path d="M1010 490 C970 455 970 385 1000 365" class="include"/>
-  <text x="955" y="438" class="stereotype" transform="rotate(-65 955 438)">&lt;&lt;include&gt;&gt;</text>
+  <!-- Include relationships: manager includes creating an account and setting its initial password -->
+  <path d="M1260 510 C1210 465 1210 350 1260 320" class="include"/>
+  <text x="1195" y="420" text-anchor="middle" class="stereo">&lt;&lt;include&gt;&gt;</text>
+  <path d="M1400 510 C1450 475 1450 455 1400 438" class="include"/>
+  <text x="1485" y="478" text-anchor="middle" class="stereo">&lt;&lt;include&gt;&gt;</text>
 </svg>
