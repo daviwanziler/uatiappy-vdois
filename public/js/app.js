@@ -1,6 +1,8 @@
 import { supabase, isSupabaseConfigured } from './supabase.js'
 import { validateAdminProvisionInput, validateLoginInput } from './validation.js'
 
+import { normalizeProfile } from './profile.js'
+
 const root = document.querySelector('#app')
 let session = null
 let loading = true
@@ -183,22 +185,57 @@ async function renderAdmin() {
   document.querySelector('#refresh').addEventListener('click', refresh)
   await refresh()
 }
-function renderEmployee() {
+async function renderEmployee() {
   shell(`${header('Área do funcionário', session.user.email)}
     <div data-feedback></div>
-    <section class="auth-card"><h2>Bem-vindo!</h2>
-      <p class="auth-description">Você está autenticado como funcionário.</p>
-      <p>${escapeHtml(session.user.email)}</p>
-      <p class="message message-warning">A área de conversas ainda não faz parte desta entrega.</p>
+    <section class="auth-card profile-card" aria-labelledby="profile-title">
+      <h2 id="profile-title">Meu perfil</h2>
+      <p class="auth-description">Confira as informações básicas da sua conta.</p>
+      <div id="profile-feedback" role="status">Carregando perfil…</div>
+      <dl id="profile-details" class="profile-details" hidden></dl>
+      <button class="secondary-button" id="refresh-profile" type="button">Atualizar informações</button>
     </section>`)
   bindLogout()
+  const feedback = document.querySelector('#profile-feedback')
+  const details = document.querySelector('#profile-details')
+  const refreshButton = document.querySelector('#refresh-profile')
+
+  async function refreshProfile() {
+    refreshButton.disabled = true
+    feedback.textContent = 'Carregando perfil…'
+    details.hidden = true
+    try {
+      const { data, error } = await supabase.from('employee_profiles')
+        .select('display_name, email, role')
+        .eq('user_id', session.user.id)
+        .maybeSingle()
+      if (error) throw error
+      if (!data) {
+        feedback.textContent = 'Não encontramos informações de perfil para esta conta.'
+        return
+      }
+      const profile = normalizeProfile(data)
+      details.innerHTML = `<div><dt>Nome</dt><dd>${escapeHtml(profile.name)}</dd></div>
+        <div><dt>E-mail</dt><dd>${escapeHtml(profile.email)}</dd></div>
+        <div><dt>Perfil de acesso</dt><dd>${escapeHtml(profile.role)}</dd></div>`
+      details.hidden = false
+      feedback.textContent = ''
+    } catch {
+      feedback.textContent = 'Não foi possível consultar seu perfil. Verifique a conexão e tente novamente.'
+    } finally {
+      refreshButton.disabled = false
+    }
+  }
+
+  refreshButton.addEventListener('click', refreshProfile)
+  await refreshProfile()
 }
 async function render() {
   if (loading) return renderLoading()
   if (!isSupabaseConfigured || !session?.user) return renderLogin()
   const role = session.user.app_metadata?.role
   if (role === 'ADMINISTRADOR') return renderAdmin()
-  if (role === 'FUNCIONARIO') return renderEmployee()
+  if (role === 'FUNCIONARIO') return await renderEmployee()
   return renderUnauthorized()
 }
 
