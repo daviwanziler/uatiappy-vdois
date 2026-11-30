@@ -102,6 +102,35 @@ async function loadEmployees() {
   if (error) throw error
   return data ?? []
 }
+async function fetchOwnProfile() {
+  const { data, error } = await supabase.from('employee_profiles')
+    .select('display_name, email, role')
+    .eq('user_id', session.user.id)
+    .maybeSingle()
+  if (error) throw error
+  return data ? normalizeProfile(data) : null
+}
+async function loadOwnProfile(feedback, details, refreshButton) {
+  refreshButton.disabled = true
+  feedback.textContent = 'Carregando perfil…'
+  details.hidden = true
+  try {
+    const profile = await fetchOwnProfile()
+    if (!profile) {
+      feedback.textContent = 'Não encontramos informações de perfil para esta conta.'
+      return
+    }
+    details.innerHTML = `<div><dt>Nome</dt><dd>${escapeHtml(profile.name)}</dd></div>
+      <div><dt>E-mail</dt><dd>${escapeHtml(profile.email)}</dd></div>
+      <div><dt>Perfil de acesso</dt><dd>${escapeHtml(profile.role)}</dd></div>`
+    details.hidden = false
+    feedback.textContent = ''
+  } catch {
+    feedback.textContent = 'Não foi possível consultar seu perfil. Verifique a conexão e tente novamente.'
+  } finally {
+    refreshButton.disabled = false
+  }
+}
 function employeeRows(employees) {
   if (!employees.length) return '<p>Nenhum funcionário cadastrado.</p>'
   const labels = { ACTIVE: 'Ativo', BLOCKED: 'Bloqueado', DISABLED: 'Desativado' }
@@ -115,6 +144,13 @@ function employeeRows(employees) {
 async function renderAdmin() {
   shell(`${header('Área administrativa', session.user.email)}
     <div data-feedback></div>
+    <section class="auth-card profile-card" aria-labelledby="admin-profile-title">
+      <h2 id="admin-profile-title">Meu perfil</h2>
+      <p class="auth-description">Confira as informações básicas da sua conta.</p>
+      <div id="admin-profile-feedback" role="status">Carregando perfil…</div>
+      <dl id="admin-profile-details" class="profile-details" hidden></dl>
+      <button class="secondary-button" id="admin-refresh-profile" type="button">Atualizar informações</button>
+    </section>
     <section class="auth-card admin-card"><h2>Cadastrar funcionário</h2>
       <p class="auth-description">Crie uma conta. A senha deve ter de 12 a 128 caracteres, com maiúscula, minúscula, número e símbolo.</p>
       <form id="create-form">
@@ -130,6 +166,11 @@ async function renderAdmin() {
       <div id="employee-list" aria-live="polite"><p>Carregando contas…</p></div>
     </section>`)
   bindLogout()
+  const profileFeedback = document.querySelector('#admin-profile-feedback')
+  const profileDetails = document.querySelector('#admin-profile-details')
+  const profileRefresh = document.querySelector('#admin-refresh-profile')
+  profileRefresh.addEventListener('click', () => loadOwnProfile(profileFeedback, profileDetails, profileRefresh))
+  await loadOwnProfile(profileFeedback, profileDetails, profileRefresh)
   const createForm = document.querySelector('#create-form')
   createForm.addEventListener('submit', async event => {
     event.preventDefault()
@@ -199,36 +240,8 @@ async function renderEmployee() {
   const feedback = document.querySelector('#profile-feedback')
   const details = document.querySelector('#profile-details')
   const refreshButton = document.querySelector('#refresh-profile')
-
-  async function refreshProfile() {
-    refreshButton.disabled = true
-    feedback.textContent = 'Carregando perfil…'
-    details.hidden = true
-    try {
-      const { data, error } = await supabase.from('employee_profiles')
-        .select('display_name, email, role')
-        .eq('user_id', session.user.id)
-        .maybeSingle()
-      if (error) throw error
-      if (!data) {
-        feedback.textContent = 'Não encontramos informações de perfil para esta conta.'
-        return
-      }
-      const profile = normalizeProfile(data)
-      details.innerHTML = `<div><dt>Nome</dt><dd>${escapeHtml(profile.name)}</dd></div>
-        <div><dt>E-mail</dt><dd>${escapeHtml(profile.email)}</dd></div>
-        <div><dt>Perfil de acesso</dt><dd>${escapeHtml(profile.role)}</dd></div>`
-      details.hidden = false
-      feedback.textContent = ''
-    } catch {
-      feedback.textContent = 'Não foi possível consultar seu perfil. Verifique a conexão e tente novamente.'
-    } finally {
-      refreshButton.disabled = false
-    }
-  }
-
-  refreshButton.addEventListener('click', refreshProfile)
-  await refreshProfile()
+  refreshButton.addEventListener('click', () => loadOwnProfile(feedback, details, refreshButton))
+  await loadOwnProfile(feedback, details, refreshButton)
 }
 async function render() {
   if (loading) return renderLoading()
