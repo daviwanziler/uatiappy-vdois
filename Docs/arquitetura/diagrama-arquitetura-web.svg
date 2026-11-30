@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="820" viewBox="0 0 1200 820" role="img" aria-labelledby="title desc">
+<title id="title">UatiAppy - Arquitetura Web responsiva</title>
+<desc id="desc">Diagrama conceitual da aplicação Web responsiva, Vercel, Supabase e PostgreSQL, camada server-side segura e GitHub Actions.</desc>
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#475569"/></marker>
+  <style>
+    text{font-family:Arial,Helvetica,sans-serif;fill:#172033}
+    .title{font-size:27px;font-weight:700}.subtitle{font-size:15px;fill:#475569}
+    .group{fill:#f8fafc;stroke:#64748b;stroke-width:2;rx:18}
+    .node{fill:#fff;stroke:#334155;stroke-width:1.7;rx:12}
+    .head{font-size:19px;font-weight:700}.body{font-size:15px}.small{font-size:13px;fill:#475569}
+    .line{stroke:#475569;stroke-width:2.2;fill:none;marker-end:url(#arrow)}
+    .dashed{stroke-dasharray:7 6}
+    .note{fill:#fff7ed;stroke:#c2410c;stroke-width:1.4;rx:10}
+  </style>
+</defs>
+<rect width="1200" height="820" fill="#ffffff"/>
+<text x="600" y="48" text-anchor="middle" class="title">UatiAppy - Arquitetura da aplicacao Web responsiva</text>
+<text x="600" y="75" text-anchor="middle" class="subtitle">Visao conceitual baseada nas decisoes confirmadas do projeto</text>
+
+<rect x="35" y="125" width="245" height="260" class="group"/>
+<text x="157" y="157" text-anchor="middle" class="head">Usuarios e navegadores</text>
+<rect x="60" y="185" width="195" height="65" class="node"/>
+<text x="157" y="211" text-anchor="middle" class="body">Administrador</text>
+<text x="157" y="233" text-anchor="middle" class="small">gerencia contas</text>
+<rect x="60" y="270" width="195" height="65" class="node"/>
+<text x="157" y="296" text-anchor="middle" class="body">Funcionario</text>
+<text x="157" y="318" text-anchor="middle" class="small">usa a comunicacao</text>
+<text x="157" y="360" text-anchor="middle" class="small">Celular ou computador</text>
+
+<rect x="330" y="125" width="285" height="260" class="group"/>
+<text x="472" y="157" text-anchor="middle" class="head">Vercel - hospedagem Web</text>
+<rect x="365" y="190" width="215" height="120" class="node"/>
+<text x="472" y="222" text-anchor="middle" class="body" font-weight="700">Aplicacao Web</text>
+<text x="472" y="250" text-anchor="middle" class="body">HTML + CSS</text>
+<text x="472" y="275" text-anchor="middle" class="body">JavaScript puro</text>
+<text x="472" y="298" text-anchor="middle" class="small">sem React / Vite no MVP</text>
+<text x="472" y="350" text-anchor="middle" class="small">Um unico link no navegador</text>
+
+<rect x="665" y="125" width="300" height="365" class="group"/>
+<text x="815" y="157" text-anchor="middle" class="head">Supabase - backend</text>
+<rect x="700" y="190" width="230" height="70" class="node"/>
+<text x="815" y="219" text-anchor="middle" class="body" font-weight="700">Servicos / API</text>
+<text x="815" y="242" text-anchor="middle" class="small">SDK ou API via HTTPS</text>
+<rect x="700" y="285" width="230" height="70" class="node"/>
+<text x="815" y="314" text-anchor="middle" class="body" font-weight="700">Autenticacao</text>
+<text x="815" y="337" text-anchor="middle" class="small">necessaria; mecanismo a confirmar</text>
+<rect x="700" y="380" width="230" height="70" class="node"/>
+<text x="815" y="409" text-anchor="middle" class="body" font-weight="700">PostgreSQL</text>
+<text x="815" y="432" text-anchor="middle" class="small">banco de dados</text>
+<text x="815" y="472" text-anchor="middle" class="small">RLS / Realtime / funcoes: a definir</text>
+
+<rect x="1000" y="125" width="165" height="260" class="group"/>
+<text x="1082" y="157" text-anchor="middle" class="head">Camada segura</text>
+<rect x="1020" y="190" width="125" height="125" class="node"/>
+<text x="1082" y="218" text-anchor="middle" class="body">Operacoes</text>
+<text x="1082" y="241" text-anchor="middle" class="body">admin.</text>
+<text x="1082" y="270" text-anchor="middle" class="small">server-side</text>
+<text x="1082" y="291" text-anchor="middle" class="small">a definir</text>
+<text x="1082" y="350" text-anchor="middle" class="small">Nunca expor</text>
+<text x="1082" y="369" text-anchor="middle" class="small">service_role</text>
+
+<path d="M280 250 L365 250" class="line"/>
+<text x="322" y="235" text-anchor="middle" class="small">navegador</text>
+<path d="M615 250 L700 225" class="line"/>
+<text x="657" y="210" text-anchor="middle" class="small">HTTPS</text>
+<path d="M815 260 L815 285" class="line"/>
+<path d="M815 355 L815 380" class="line"/>
+<path d="M930 225 L1020 225" class="line"/>
+<text x="975" y="207" text-anchor="middle" class="small">API segura</text>
+
+<rect x="35" y="545" width="555" height="205" class="group"/>
+<text x="312" y="578" text-anchor="middle" class="head">GitHub e automacao</text>
+<rect x="75" y="610" width="210" height="85" class="node"/>
+<text x="180" y="642" text-anchor="middle" class="body" font-weight="700">GitHub</text>
+<text x="180" y="668" text-anchor="middle" class="small">codigo, Issues e PRs</text>
+<rect x="340" y="610" width="210" height="85" class="node"/>
+<text x="445" y="642" text-anchor="middle" class="body" font-weight="700">GitHub Actions</text>
+<text x="445" y="668" text-anchor="middle" class="small">testes e CI/CD configurados</text>
+<path d="M285 652 L340 652" class="line"/>
+
+<rect x="665" y="545" width="500" height="205" class="group"/>
+<text x="915" y="578" text-anchor="middle" class="head">Decisoes e limites preservados</text>
+<text x="700" y="620" class="body">• Aplicacao Web responsiva; nao nativa e nao PWA.</text>
+<text x="700" y="650" class="body">• VS Code e o editor, nao ambiente de execucao.</text>
+<text x="700" y="680" class="body">• Login e controle de acesso fazem parte do MVP.</text>
+<text x="700" y="710" class="body">• Servicos Supabase e camada server-side ainda serao detalhados.</text>
+
+<text x="600" y="790" text-anchor="middle" class="small">Diagrama conceitual: componentes e integracoes ainda nao implementados nao sao apresentados como prontos.</text>
+</svg>

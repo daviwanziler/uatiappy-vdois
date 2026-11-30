@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1300" viewBox="0 0 1900 1300" role="img" aria-labelledby="title desc">
+  <title id="title">UatiAppy — Diagrama de Casos de Uso</title>
+  <desc id="desc">Diagrama UML com os atores Funcionário e Administrador e os casos de uso definidos no escopo do MVP.</desc>
+  <defs>
+    <style>
+      .page{fill:#fff}.boundary{fill:#fff;stroke:#334155;stroke-width:3}
+      .heading{font:700 34px Arial,sans-serif;fill:#172b4d}
+      .actor-label{font:700 23px Arial,sans-serif;fill:#172b4d}
+      .uc-label{font:19px Arial,sans-serif;fill:#172b4d}
+      .stereo{font:italic 17px Arial,sans-serif;fill:#334155}
+      .employee{fill:#f4f8ff;stroke:#2563eb;stroke-width:2.5}
+      .admin{fill:#faf5ff;stroke:#7c3aed;stroke-width:2.5}
+      .shared{fill:#fff8e8;stroke:#b7791f;stroke-width:2.5}
+      .association{fill:none;stroke:#334155;stroke-width:2.2}
+      .include{fill:none;stroke:#475569;stroke-width:2.4;stroke-dasharray:10 7;marker-end:url(#arrow)}
+    </style>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M1 1 L11 6 L1 11 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect class="page" width="1900" height="1300"/>
+  <text x="950" y="55" text-anchor="middle" class="heading">Diagrama de Casos de Uso — UatiAppy</text>
+
+  <!-- System boundary -->
+  <rect x="235" y="105" width="1430" height="1125" rx="8" class="boundary"/>
+  <text x="950" y="155" text-anchor="middle" class="heading" style="font-size:30px">UatiAppy</text>
+
+  <!-- Actors -->
+  <g transform="translate(105 650)" stroke="#172b4d" stroke-width="3" fill="none">
+    <circle cx="0" cy="-58" r="19"/>
+    <path d="M0 -39 V38 M-34 -8 H34 M0 38 L-29 88 M0 38 L29 88"/>
+  </g>
+  <text x="105" y="765" text-anchor="middle" class="actor-label">Funcionário</text>
+  <g transform="translate(1795 650)" stroke="#172b4d" stroke-width="3" fill="none">
+    <circle cx="0" cy="-58" r="19"/>
+    <path d="M0 -39 V38 M-34 -8 H34 M0 38 L-29 88 M0 38 L29 88"/>
+  </g>
+  <text x="1795" y="765" text-anchor="middle" class="actor-label">Administrador</text>
+
+  <!-- Employee associations -->
+  <g class="association">
+    <path d="M139 612 L420 285"/>
+    <path d="M139 620 L420 405"/>
+    <path d="M139 630 L420 525"/>
+    <path d="M139 640 L420 645"/>
+    <path d="M139 650 L420 765"/>
+    <path d="M139 660 L420 885"/>
+    <path d="M139 670 L420 1005"/>
+    <path d="M139 680 L420 1125"/>
+    <path d="M139 642 L250 642 L250 205 L805 205"/>
+  </g>
+
+  <!-- Administrator associations -->
+  <g class="association">
+    <path d="M1761 612 L1480 285"/>
+    <path d="M1761 620 L1480 405"/>
+    <path d="M1761 630 L1480 555"/>
+    <path d="M1761 650 L1480 735"/>
+    <path d="M1761 660 L1480 855"/>
+    <path d="M1761 670 L1480 975"/>
+    <path d="M1761 642 L1650 642 L1650 205 L1095 205"/>
+  </g>
+
+  <!-- Shared login -->
+  <ellipse cx="950" cy="205" rx="145" ry="48" class="shared"/>
+  <text x="950" y="212" text-anchor="middle" class="uc-label" font-weight="700">Realizar login</text>
+
+  <!-- Employee use cases -->
+  <g>
+    <ellipse cx="570" cy="285" rx="150" ry="42" class="employee"/>
+    <text x="570" y="292" text-anchor="middle" class="uc-label">Visualizar perfil básico</text>
+
+    <ellipse cx="570" cy="405" rx="150" ry="46" class="employee"/>
+    <text x="570" y="399" text-anchor="middle" class="uc-label"><tspan x="570">Iniciar ou acessar</tspan><tspan x="570" dy="24">conversa individual</tspan></text>
+
+    <ellipse cx="570" cy="525" rx="150" ry="42" class="employee"/>
+    <text x="570" y="532" text-anchor="middle" class="uc-label">Enviar mensagem de texto</text>
+
+    <ellipse cx="570" cy="645" rx="150" ry="46" class="employee"/>
+    <text x="570" y="639" text-anchor="middle" class="uc-label"><tspan x="570">Receber mensagem</tspan><tspan x="570" dy="24">de texto</tspan></text>
+
+    <ellipse cx="570" cy="765" rx="150" ry="42" class="employee"/>
+    <text x="570" y="772" text-anchor="middle" class="uc-label">Consultar histórico</text>
+
+    <ellipse cx="570" cy="885" rx="150" ry="46" class="employee"/>
+    <text x="570" y="879" text-anchor="middle" class="uc-label"><tspan x="570">Consultar estado</tspan><tspan x="570" dy="24">da mensagem</tspan></text>
+
+    <ellipse cx="570" cy="1005" rx="150" ry="46" class="employee"/>
+    <text x="570" y="999" text-anchor="middle" class="uc-label"><tspan x="570">Visualizar falha</tspan><tspan x="570" dy="24">de envio</tspan></text>
+
+    <ellipse cx="570" cy="1125" rx="150" ry="42" class="employee"/>
+    <text x="570" y="1132" text-anchor="middle" class="uc-label">Realizar logout</text>
+  </g>
+
+  <!-- Administrator use cases -->
+  <g>
+    <ellipse cx="1330" cy="285" rx="150" ry="42" class="admin"/>
+    <text x="1330" y="292" text-anchor="middle" class="uc-label">Cadastrar funcionário</text>
+
+    <ellipse cx="1330" cy="405" rx="150" ry="42" class="admin"/>
+    <text x="1330" y="412" text-anchor="middle" class="uc-label">Definir senha inicial</text>
+
+    <ellipse cx="1330" cy="555" rx="160" ry="48" class="admin"/>
+    <text x="1330" y="549" text-anchor="middle" class="uc-label"><tspan x="1330">Gerenciar contas de</tspan><tspan x="1330" dy="24">funcionários</tspan></text>
+
+    <ellipse cx="1330" cy="735" rx="150" ry="42" class="admin"/>
+    <text x="1330" y="742" text-anchor="middle" class="uc-label">Redefinir senha</text>
+
+    <ellipse cx="1330" cy="855" rx="150" ry="42" class="admin"/>
+    <text x="1330" y="862" text-anchor="middle" class="uc-label">Bloquear conta</text>
+
+    <ellipse cx="1330" cy="975" rx="150" ry="42" class="admin"/>
+    <text x="1330" y="982" text-anchor="middle" class="uc-label">Desativar conta</text>
+  </g>
+
+  <!-- Include relationships: manager includes creating an account and setting its initial password -->
+  <path d="M1260 510 C1210 465 1210 350 1260 320" class="include"/>
+  <text x="1195" y="420" text-anchor="middle" class="stereo">&lt;&lt;include&gt;&gt;</text>
+  <path d="M1400 510 C1450 475 1450 455 1400 438" class="include"/>
+  <text x="1485" y="478" text-anchor="middle" class="stereo">&lt;&lt;include&gt;&gt;</text>
+</svg>
