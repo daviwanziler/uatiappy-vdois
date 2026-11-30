@@ -3,7 +3,7 @@
 -- active administrators may read profiles; anon has no table privilege.
 begin;
 create extension if not exists pgtap with schema extensions;
-select extensions.plan(10);
+select extensions.plan(11);
 
 \set employee_a '11111111-1111-4111-8111-111111111111'
 \set employee_b '22222222-2222-4222-8222-222222222222'
