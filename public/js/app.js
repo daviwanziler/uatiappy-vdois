@@ -1,7 +1,7 @@
 import { supabase, isSupabaseConfigured } from './supabase.js'
 import { validateAdminProvisionInput, validateLoginInput } from './validation.js'
 
-import { normalizeProfile } from './profile.js'
+import { fetchOwnProfile, loadProfileIntoView } from './profile.js'
 
 const root = document.querySelector('#app')
 let session = null
@@ -102,34 +102,13 @@ async function loadEmployees() {
   if (error) throw error
   return data ?? []
 }
-async function fetchOwnProfile() {
-  const { data, error } = await supabase.from('employee_profiles')
-    .select('display_name, email, role')
-    .eq('user_id', session.user.id)
-    .maybeSingle()
-  if (error) throw error
-  return data ? normalizeProfile(data) : null
-}
 async function loadOwnProfile(feedback, details, refreshButton) {
-  refreshButton.disabled = true
-  feedback.textContent = 'Carregando perfil…'
-  details.hidden = true
-  try {
-    const profile = await fetchOwnProfile()
-    if (!profile) {
-      feedback.textContent = 'Não encontramos informações de perfil para esta conta.'
-      return
-    }
-    details.innerHTML = `<div><dt>Nome</dt><dd>${escapeHtml(profile.name)}</dd></div>
-      <div><dt>E-mail</dt><dd>${escapeHtml(profile.email)}</dd></div>
-      <div><dt>Perfil de acesso</dt><dd>${escapeHtml(profile.role)}</dd></div>`
-    details.hidden = false
-    feedback.textContent = ''
-  } catch {
-    feedback.textContent = 'Não foi possível consultar seu perfil. Verifique a conexão e tente novamente.'
-  } finally {
-    refreshButton.disabled = false
-  }
+  return loadProfileIntoView({
+    readProfile: () => fetchOwnProfile(supabase, session?.user?.id),
+    feedback,
+    details,
+    refreshButton,
+  })
 }
 function employeeRows(employees) {
   if (!employees.length) return '<p>Nenhum funcionário cadastrado.</p>'
