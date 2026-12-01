@@ -2,7 +2,7 @@
 -- pgTAP plan is 23 assertions. Run only against a disposable local/test Supabase project.
 begin;
 create extension if not exists pgtap with schema extensions;
-select extensions.plan(23);
+select extensions.plan(25);
 
 \set user_a 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
 \set user_b 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
@@ -10,6 +10,8 @@ select extensions.plan(23);
 \set unprovisioned_user 'ffffffff-ffff-4fff-8fff-ffffffffffff'
 \set conversation_a 'dddddddd-dddd-4ddd-8ddd-dddddddddddd'
 \set conversation_b 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'
+\set recovery_attempt '11111111-1111-4111-8111-111111111110'
+\set retry_attempt '11111111-1111-4111-8111-111111111111'
 
 select extensions.ok(
   exists (select 1 from cron.job where jobname = 'uatiappy-cleanup-employee-creation-audit' and schedule = '17 3 * * *'),
@@ -28,7 +30,7 @@ insert into auth.users(
 )
 values
   (:'user_a', 'authenticated', 'authenticated', 'a@uatiappy.test', '', now(),
-   '{"provider":"email","providers":["email"],"role":"FUNCIONARIO","provisioned_by_admin":true}', '{}', now(), now()),
+   '{"provider":"email","providers":["email"],"role":"FUNCIONARIO","provisioned_by_admin":true,"employee_creation_attempt_id":"11111111-1111-4111-8111-111111111110"}', '{}', now(), now()),
   (:'user_b', 'authenticated', 'authenticated', 'b@uatiappy.test', '', now(),
    '{"provider":"email","providers":["email"],"role":"FUNCIONARIO","provisioned_by_admin":true}', '{}', now(), now()),
   (:'blocked_user', 'authenticated', 'authenticated', 'blocked@uatiappy.test', '', now(),
@@ -36,33 +38,47 @@ values
   (:'unprovisioned_user', 'authenticated', 'authenticated', 'unprovisioned@uatiappy.test', '', now(),
    '{"provider":"email","providers":["email"]}', '{"role":"ADMINISTRADOR"}', now(), now());
 
--- Simulate a stale reservation that predates successful Auth account creation.
-insert into public.employee_creation_audit(actor_id, email_sha256, outcome, detail_code, created_at)
+-- The Auth account carries the exact UUID of the reservation that created it.
+-- A retry can recover only that older pending audit row, never a nearby attempt.
+insert into public.employee_creation_audit(id, actor_id, email_sha256, outcome, detail_code, created_at)
 values (
-  :'user_a',
+  :'recovery_attempt', :'user_a',
   encode(extensions.digest('a@uatiappy.test', 'sha256'), 'hex'),
-  'PENDING',
-  'SIMULATED_AUDIT_FINALIZE_FAILURE',
-  now() - interval '20 minutes'
+  'PENDING', 'SIMULATED_AUDIT_FINALIZE_FAILURE', now() - interval '20 minutes'
+);
+insert into public.employee_creation_audit(id, actor_id, email_sha256, outcome, detail_code)
+values (
+  :'retry_attempt', :'blocked_user',
+  encode(extensions.digest('a@uatiappy.test', 'sha256'), 'hex'),
+  'PENDING', 'RETRY_REQUEST_RECEIVED'
 );
 select extensions.is(
-  public.reconcile_employee_creation_by_email_hash(encode(extensions.digest('a@uatiappy.test', 'sha256'), 'hex')),
-  :'user_a'::uuid,
-  'reconciliation locates the already-created Auth account by normalized email hash'
+  public.reconcile_employee_creation_by_email_hash(
+    :'retry_attempt'::uuid,
+    encode(extensions.digest('a@uatiappy.test', 'sha256'), 'hex')
+  ) ->> 'status',
+  'RECOVERED',
+  'reconciliation recovers only the exact earlier attempt recorded in Auth metadata'
 );
 select extensions.is(
-  (select outcome from public.employee_creation_audit
-   where email_sha256 = encode(extensions.digest('a@uatiappy.test', 'sha256'), 'hex')
-   order by created_at desc limit 1),
+  (select outcome from public.employee_creation_audit where id = :'recovery_attempt'),
   'SUCCESS',
-  'reconciliation changes the pending audit to SUCCESS'
+  'the exact original pending audit is marked SUCCESS'
 );
 select extensions.is(
-  (select account_user_id from public.employee_creation_audit
-   where email_sha256 = encode(extensions.digest('a@uatiappy.test', 'sha256'), 'hex')
-   order by created_at desc limit 1),
+  (select account_user_id from public.employee_creation_audit where id = :'recovery_attempt'),
   :'user_a'::uuid,
   'reconciliation stores the created Auth user id for traceability'
+);
+select extensions.is(
+  (select outcome from public.employee_creation_audit where id = :'retry_attempt'),
+  'FAILURE',
+  'the retry is not recorded as a second successful creation'
+);
+select extensions.is(
+  (select detail_code from public.employee_creation_audit where id = :'retry_attempt'),
+  'RETRY_RECONCILED_PREVIOUS_ATTEMPT',
+  'the retry audit explains that an earlier attempt was recovered'
 );
 
 insert into public.conversations(id, created_by) values

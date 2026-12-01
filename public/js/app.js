@@ -141,13 +141,28 @@ async function renderAdmin() {
     feedback.innerHTML = ''
     try {
       const { data, error } = await createEmployee(values)
-      if (error) throw error
+      if (error) {
+        let errorPayload = null
+        try {
+          if (typeof error.context?.clone === 'function') {
+            errorPayload = await error.context.clone().json()
+          }
+        } catch {
+          // Fall back to the SDK error message when the response is not JSON.
+        }
+        feedback.innerHTML = message(errorPayload?.error || error.message || 'Não foi possível criar a conta.')
+        return
+      }
       if (data?.auditStatus === 'PENDING_RECONCILIATION') {
-        feedback.innerHTML = message('A conta foi criada, mas a auditoria está sendo reconciliada. Não tente cadastrar novamente.', 'warning')
+        feedback.innerHTML = message('A conta foi criada, mas a auditoria está pendente de reconciliação. Não tente cadastrar novamente.', 'warning')
+      } else if (data?.recovered) {
+        feedback.innerHTML = message(
+          data.message || 'Uma criação anterior foi recuperada. A senha informada nesta tentativa não foi aplicada.',
+          'warning',
+        )
+        return
       } else {
-        feedback.innerHTML = message(data?.recovered
-          ? 'A conta já existia e a auditoria foi reconciliada. Nenhuma conta duplicada foi criada.'
-          : `Conta criada para ${escapeHtml(data?.email ?? values.email)}. Entregue as credenciais por um canal seguro.`, 'success')
+        feedback.innerHTML = message(`Conta criada para ${escapeHtml(data?.email ?? values.email)}. Entregue as credenciais por um canal seguro.`, 'success')
       }
       createForm.reset()
     } catch (error) {

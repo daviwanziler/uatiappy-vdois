@@ -115,38 +115,63 @@ Deno.serve(async (request) => {
       return json({ error: 'Não foi possível registrar a auditoria da operação.' }, headers, 500)
     }
 
-    // Only an older pending reservation can prove that a prior request created this account.
-    const { data: recoveredUserId, error: reconcileError } = await adminClient.rpc(
+    // Auth app_metadata stores the exact server-generated attempt UUID. Do not infer
+    // ownership from email/time proximity: concurrent administrators can race.
+    const { data: reconciliation, error: reconcileError } = await adminClient.rpc(
       'reconcile_employee_creation_by_email_hash',
-      { p_email_sha256: emailHash },
+      { p_attempt_id: reservation.attempt_id, p_email_sha256: emailHash },
     )
-    if (reconcileError) {
+    if (reconcileError || !reconciliation || typeof reconciliation.status !== 'string') {
       console.error('employee_creation_reconciliation_check_failed', {
         attemptId: reservation.attempt_id,
-        code: reconcileError.code,
+        code: reconcileError?.code ?? 'INVALID_RECONCILIATION_RESPONSE',
       })
       await finishAttempt('FAILURE', 'RECONCILIATION_CHECK_FAILED')
-      return json({ error: 'Não foi possível verificar com segurança se a conta já existe. Tente novamente mais tarde.' }, headers, 503)
+      return json({ error: 'Não foi possível verificar com segurança se a conta já existe. Não repita a operação; tente novamente mais tarde.' }, headers, 503)
     }
-    if (recoveredUserId) {
-      await finishAttempt('FAILURE', 'DUPLICATE_ACCOUNT_RECONCILED')
+    if (reconciliation.status === 'DUPLICATE') {
+      attemptFinished = true
       return json({
-        error: 'Já existe uma conta para este e-mail. A auditoria da tentativa anterior foi reconciliada; nenhuma conta duplicada foi criada.',
-        id: recoveredUserId,
-        auditReconciled: true,
+        error: 'Já existe uma conta para este e-mail. Nenhuma nova senha foi aplicada.',
+        code: 'DUPLICATE_EMAIL',
       }, headers, 409)
+    }
+    if (reconciliation.status === 'RECOVERED' && typeof reconciliation.user_id === 'string') {
+      attemptFinished = true
+      return json({
+        id: reconciliation.user_id,
+        email,
+        recovered: true,
+        code: 'PREVIOUS_ATTEMPT_RECOVERED',
+        message: 'Uma criação anterior foi recuperada e a auditoria foi reconciliada. A senha informada nesta nova tentativa não foi aplicada.',
+      }, headers, 200)
+    }
+    if (reconciliation.status !== 'NOT_FOUND') {
+      await finishAttempt('FAILURE', 'RECONCILIATION_INVALID_STATE')
+      return json({ error: 'Não foi possível confirmar o estado do cadastro.' }, headers, 503)
     }
 
     const { data, error } = await adminClient.auth.admin.createUser({
       email,
       password,
       email_confirm: true,
-      app_metadata: { role: 'FUNCIONARIO', provisioned_by_admin: true },
+      // Non-secret server-managed correlation identifier for audit recovery.
+      app_metadata: {
+        role: 'FUNCIONARIO',
+        provisioned_by_admin: true,
+        employee_creation_attempt_id: reservation.attempt_id,
+      },
     })
 
     if (error) {
-      await finishAttempt('FAILURE', 'AUTH_CREATE_FAILED')
-      return json({ error: 'Não foi possível criar a conta. Verifique se o e-mail já está em uso.' }, headers, 409)
+      const duplicateEmail = ['email_exists', 'user_already_exists'].includes(error.code ?? '')
+      await finishAttempt('FAILURE', duplicateEmail ? 'DUPLICATE_EMAIL' : 'AUTH_CREATE_FAILED')
+      return json({
+        error: duplicateEmail
+          ? 'Já existe uma conta para este e-mail. Nenhuma nova senha foi aplicada.'
+          : 'Não foi possível criar a conta no serviço de autenticação. Tente novamente mais tarde.',
+        code: duplicateEmail ? 'DUPLICATE_EMAIL' : 'AUTH_CREATE_FAILED',
+      }, headers, duplicateEmail ? 409 : 502)
     }
 
     accountCreated = true
