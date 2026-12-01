@@ -1,80 +1,63 @@
 @startuml
-title UatiAppy - Arquitetura logica da aplicacao Web responsiva
+title UatiAppy — Arquitetura Web responsiva (Mobile First)
+
 left to right direction
 skinparam componentStyle rectangle
-skinparam shadowing false
 
 actor "Administrador" as Admin
-actor "Funcionario" as Employee
+actor "Funcionário" as Employee
 
-node "Navegadores" as Browsers {
-  artifact "Celular" as Mobile
-  artifact "Computador" as Desktop
+node "Dispositivo do usuário" as Device {
+  artifact "Navegador Web\nCelular / Tablet / Desktop" as Browser
+  artifact "UatiAppy Web\nHTML5 + CSS3 + Vanilla JS" as App
+  Browser --> App
 }
 
-cloud "Vercel - hospedagem Web" as Vercel {
-  component "Aplicacao Web publicada\nHTML + CSS + JavaScript puro" as WebApp
+cloud "Vercel — hospedagem Web" as Vercel {
+  component "Arquivos estáticos\nHTML / CSS / JavaScript" as Static
+}
+cloud "Supabase — backend" as Supabase {
+  component "Supabase Auth" as Auth
+  component "Supabase Edge Functions\noperações privilegiadas" as Functions
+  database "PostgreSQL + RLS" as DB
 }
 
-cloud "Supabase - backend e dados" as Supabase {
-  component "Servicos / API\nconsumidos via SDK/API" as API
-  component "Autenticacao\n(mecanismo/provedor a confirmar)" as Auth
-  database "PostgreSQL" as DB
-  component "Politicas de acesso / RLS\n(se adotadas e configuradas)" as RLS
-}
+Admin --> Browser
+Employee --> Browser
+App --> Static : HTTPS
+App --> Auth : SDK/API — HTTPS
+App --> DB : consultas autorizadas — HTTPS
+App --> Functions : chamadas autenticadas — HTTPS
+Functions --> Auth : Admin API / gestão de contas
+Functions --> DB : operações controladas
+Auth --> DB : identidade e sessão
 
-cloud "Camada server-side segura\n(implementacao e hospedagem a definir)" as Server {
-  component "Operacoes administrativas\nprivilegiadas" as AdminOps
-}
+note right of App
+  Interface responsiva Mobile First.
+  Não é aplicativo React Native/Expo.
+  O bundle entregue ao navegador
+  não pode conter segredos.
+end note
+
+note right of Functions
+  Validar JWT, papel e estado da conta.
+  Service role somente no ambiente
+  seguro da função, nunca no navegador.
+end note
 
 cloud "GitHub" as GitHub {
-  component "Repositorio, Issues e PRs" as Repo
-  component "GitHub Actions\n(workflows configurados)" as Actions
+  component "Repositório e gestão\nIssues / Pull Requests" as Repo
+  component "GitHub Actions\nCI e verificações" as Actions
 }
+Repo --> Actions : eventos do repositório
+Actions ..> Static : build/testes conforme workflow
+Actions ..> Functions : testes e validações
 
-Admin --> Mobile : utiliza
-Employee --> Mobile : utiliza
-Admin --> Desktop : utiliza
-Employee --> Desktop : utiliza
-Mobile --> WebApp : navegador / HTTPS
-Desktop --> WebApp : navegador / HTTPS
-WebApp --> API : HTTPS / SDK ou API
-API --> Auth : autenticacao de usuarios
-API --> DB : leitura e gravacao autorizadas
-RLS --> DB : protecao no banco\n(quando habilitada)
-AdminOps --> API : operacoes privilegiadas\nno servidor
-Repo --> Actions : eventos do repositorio
-Actions ..> Vercel : verificacoes e deploy\nconforme configuracao
-
-note right of Auth
-  Login e controle de acesso fazem
-  parte dos requisitos do MVP.
-  O uso especifico do Supabase Auth
-  ainda precisa ser confirmado.
+note bottom
+  Stack definida: HTML5, CSS3, Vanilla JavaScript,
+  Supabase Auth, Edge Functions, PostgreSQL/RLS,
+  Vercel e GitHub Actions.
+  PWA e funcionamento offline não fazem parte da decisão atual.
+  O produto não terá notificações de mensagens.
 end note
-
-note bottom of AdminOps
-  Criacao de contas, definicao/redefinicao
-  de senha e bloqueio/desativacao devem
-  ser autorizados no servidor/backend.
-  Chaves service_role e outros segredos
-  nunca podem chegar ao navegador.
-  A tecnologia exata ainda nao foi escolhida.
-end note
-
-note bottom of WebApp
-  Uma aplicacao Web responsiva, acessada
-  por um unico link em celulares e computadores.
-  Frontend definido para o MVP: HTML, CSS
-  e JavaScript puro (sem React/Vite).
-  Nao e aplicativo nativo nem PWA.
-end note
-
-note bottom of DB
-  Banco PostgreSQL gerenciado pelo Supabase.
-  Modelo de dados, tabelas, relacionamentos,
-  politicas e servicos especificos serao
-  detalhados conforme os requisitos aprovados.
-end note
-
 @enduml

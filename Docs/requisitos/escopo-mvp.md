@@ -112,10 +112,10 @@ O MVP (Produto Mínimo Viável) contempla o conjunto mínimo de funcionalidades 
 
 Os itens abaixo não devem ser considerados tarefas obrigatórias da primeira entrega, salvo aprovação explícita de mudança de escopo:
 
-- Conversas em grupo.
+- Conversas em grupo (fora do MVP, prioridade mínima).
 - Envio de imagens, vídeos, documentos e outros anexos.
 - Edição ou exclusão de mensagens.
-- Notificações push.
+- Notificações de mensagens: não fazem parte do produto e não serão implementadas.
 - Confirmação de leitura, caso não seja aprovada como parte do escopo.
 - Recursos avançados de perfil, presença ou personalização.
 
@@ -188,7 +188,7 @@ Antes de iniciar uma implementação, a equipe deve conferir se já existe uma I
 - A plataforma definida é uma aplicação Web responsiva, acessada por um único link em celulares e computadores. A abordagem inicial será HTML, CSS e JavaScript puro, sem React ou Vite; VS Code será o editor. Supabase/PostgreSQL, Vercel, GitHub e GitHub Actions compõem a infraestrutura prevista. Registrar a validação da abordagem com a equipe e eventual validação formal do orientador, se exigida.
 - Definir navegadores, versões e tamanhos de tela que serão suportados e testados.
 - Definir a estrutura dos arquivos e módulos JavaScript, além da estratégia de testes Web.
-- Confirmar quais serviços Supabase serão utilizados (Auth, PostgreSQL, Realtime, RLS e demais recursos), conforme os requisitos.
+- Validar a configuração e o funcionamento do Supabase Auth, PostgreSQL, RLS e Edge Functions nos ambientes do projeto. A adoção do Supabase Realtime permanece pendente de decisão.
 - Estabelecer metas mensuráveis para desempenho e demais RNFs que exigirem quantificação.
 - Confirmar se todos os itens listados no MVP são compatíveis com o prazo e as orientações acadêmicas.
 
@@ -410,17 +410,17 @@ node "Hospedagem Web — Vercel" as HOST {
 }
 cloud "Backend — Supabase" as BACKEND {
   component "Servicos/API" as API
-  component "Autenticacao (se adotada)" as AUTH
+  component "Supabase Auth" as AUTH
   database "PostgreSQL" as DB
-  component "Servico administrativo seguro\na definir no servidor" as ADMIN
+  component "Supabase Edge Functions\noperacoes administrativas privilegiadas" as ADMIN
 }
 
 MOBILEAPP --> WEBAPP : HTTPS / mesmo endereco
 DESKTOPAPP --> WEBAPP : HTTPS / mesmo endereco
 WEBAPP --> API : SDK/API — HTTPS
-API --> AUTH : autenticacao (se adotada)
+API --> AUTH : autenticação e sessões
 API --> DB : leitura e gravacao autorizadas
-ADMIN --> API : operacoes privilegiadas no servidor
+ADMIN --> API : operações privilegiadas via Edge Functions
 
 cloud "GitHub" as GITHUB
 cloud "GitHub Actions" as ACTIONS
@@ -653,7 +653,7 @@ ref over Usuario, App : Logout
 
 ## 11. Controle de alterações
 
-Esta versão incorpora as decisões de negócio informadas pelo PO em 25/11/2026: cadastro centralizado pela administração; senha inicial definida pela administração; redefinição de senha feita pela administração; bloqueio/desativação de contas pela administração; perfil Administrador com área exclusiva. A plataforma definida foi atualizada para aplicação Web responsiva, acessível por um único link em navegadores de celulares e computadores, sem aplicativo nativo e sem PWA. HTML, CSS e JavaScript puro ficam registrados como abordagem inicial do frontend para o MVP, sem React ou Vite. VS Code será o editor; Supabase/PostgreSQL, Vercel, GitHub e GitHub Actions compõem a infraestrutura. A abordagem poderá ser reavaliada mediante justificativa técnica e alinhamento com a equipe. Permanecem pendentes eventual validação formal do orientador (se exigida), a definição dos serviços Supabase e os ambientes e fluxos de deploy necessários. Alterações de escopo devem ser discutidas com o PO, avaliadas tecnicamente pelo TechLead, comunicadas à equipe e submetidas à validação do orientador quando necessário.
+Esta versão incorpora as decisões de negócio informadas pelo PO em 25/11/2026: cadastro centralizado pela administração; senha inicial definida pela administração; redefinição de senha feita pela administração; bloqueio/desativação de contas pela administração; perfil Administrador com área exclusiva. A plataforma definida foi atualizada para aplicação Web responsiva, acessível por um único link em navegadores de celulares e computadores, sem aplicativo nativo e sem PWA. HTML, CSS e JavaScript puro ficam registrados como abordagem inicial do frontend para o MVP, sem React ou Vite. VS Code será o editor; Supabase/PostgreSQL, Vercel, GitHub e GitHub Actions compõem a infraestrutura. A abordagem poderá ser reavaliada mediante justificativa técnica e alinhamento com a equipe. Permanecem pendentes eventual validação formal do orientador (se exigida), a validação das configurações dos serviços Supabase nos ambientes e os fluxos de deploy necessários. Alterações de escopo devem ser discutidas com o PO, avaliadas tecnicamente pelo TechLead, comunicadas à equipe e submetidas à validação do orientador quando necessário.
 
 ---
 **UatiAppy — documentação de requisitos e escopo do MVP.**

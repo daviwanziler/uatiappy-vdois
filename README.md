@@ -58,7 +58,7 @@ O Supabase será consumido pela aplicação por SDK/API, conforme os serviços n
 
 A interface atual desta PR cobre autenticação e administração de contas. A experiência de conversas/mensagens ainda depende de implementação posterior.
 
-Funcionalidades como grupos, anexos, edição/exclusão de mensagens e notificações push estão fora do MVP inicial e dependem de priorização futura.
+Conversas em grupo ficam fora do MVP, com prioridade mínima. Anexos e edição/exclusão de mensagens também estão fora do MVP inicial e dependem de priorização futura. O produto não terá notificações de mensagens.
 
 ## Etapas de desenvolvimento
 

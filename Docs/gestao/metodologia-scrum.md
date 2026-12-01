@@ -50,7 +50,7 @@ Para cada item selecionado para o Sprint:
 5. Executar os checks automatizados do GitHub Actions e corrigir falhas.
 6. O SQA realiza os testes pertinentes e registra os resultados.
 7. O TechLead revisa a implementação, arquitetura, segurança e integração.
-8. Aprovar e mesclar a Pull Request em `main` somente quando os critérios da Definition of Done forem atendidos.
+8. **Aprovação e merge:** mesclar a Pull Request em `main` somente após a aprovação do SQA, a revisão técnica do TechLead, a aprovação dos checks obrigatórios e o atendimento dos critérios da Definition of Done.
 9. Atualizar o estado da Issue e do cartão no GitHub Projects.
 10. Na Sprint Review, demonstrar o incremento integrado e registrar feedback.
 
