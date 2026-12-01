@@ -1,6 +1,8 @@
 import { supabase, isSupabaseConfigured } from './supabase.js'
 import { validateAdminProvisionInput, validateLoginInput } from './validation.js'
 
+import { fetchOwnProfile, loadProfileIntoView } from './profile.js'
+
 const root = document.querySelector('#app')
 let session = null
 let loading = true
@@ -100,6 +102,14 @@ async function loadEmployees() {
   if (error) throw error
   return data ?? []
 }
+async function loadOwnProfile(feedback, details, refreshButton) {
+  return loadProfileIntoView({
+    readProfile: () => fetchOwnProfile(supabase, session?.user?.id),
+    feedback,
+    details,
+    refreshButton,
+  })
+}
 function employeeRows(employees) {
   if (!employees.length) return '<p>Nenhum funcionário cadastrado.</p>'
   const labels = { ACTIVE: 'Ativo', BLOCKED: 'Bloqueado', DISABLED: 'Desativado' }
@@ -113,6 +123,13 @@ function employeeRows(employees) {
 async function renderAdmin() {
   shell(`${header('Área administrativa', session.user.email)}
     <div data-feedback></div>
+    <section class="auth-card profile-card" aria-labelledby="admin-profile-title">
+      <h2 id="admin-profile-title">Meu perfil</h2>
+      <p class="auth-description">Confira as informações básicas da sua conta.</p>
+      <div id="admin-profile-feedback" role="status">Carregando perfil…</div>
+      <dl id="admin-profile-details" class="profile-details" hidden></dl>
+      <button class="secondary-button" id="admin-refresh-profile" type="button">Atualizar informações</button>
+    </section>
     <section class="auth-card admin-card"><h2>Cadastrar funcionário</h2>
       <p class="auth-description">Crie uma conta. A senha deve ter de 12 a 128 caracteres, com maiúscula, minúscula, número e símbolo.</p>
       <form id="create-form">
@@ -128,6 +145,11 @@ async function renderAdmin() {
       <div id="employee-list" aria-live="polite"><p>Carregando contas…</p></div>
     </section>`)
   bindLogout()
+  const profileFeedback = document.querySelector('#admin-profile-feedback')
+  const profileDetails = document.querySelector('#admin-profile-details')
+  const profileRefresh = document.querySelector('#admin-refresh-profile')
+  profileRefresh.addEventListener('click', () => loadOwnProfile(profileFeedback, profileDetails, profileRefresh))
+  await loadOwnProfile(profileFeedback, profileDetails, profileRefresh)
   const createForm = document.querySelector('#create-form')
   createForm.addEventListener('submit', async event => {
     event.preventDefault()
@@ -198,22 +220,29 @@ async function renderAdmin() {
   document.querySelector('#refresh').addEventListener('click', refresh)
   await refresh()
 }
-function renderEmployee() {
+async function renderEmployee() {
   shell(`${header('Área do funcionário', session.user.email)}
     <div data-feedback></div>
-    <section class="auth-card"><h2>Bem-vindo!</h2>
-      <p class="auth-description">Você está autenticado como funcionário.</p>
-      <p>${escapeHtml(session.user.email)}</p>
-      <p class="message message-warning">A área de conversas ainda não faz parte desta entrega.</p>
+    <section class="auth-card profile-card" aria-labelledby="profile-title">
+      <h2 id="profile-title">Meu perfil</h2>
+      <p class="auth-description">Confira as informações básicas da sua conta.</p>
+      <div id="profile-feedback" role="status">Carregando perfil…</div>
+      <dl id="profile-details" class="profile-details" hidden></dl>
+      <button class="secondary-button" id="refresh-profile" type="button">Atualizar informações</button>
     </section>`)
   bindLogout()
+  const feedback = document.querySelector('#profile-feedback')
+  const details = document.querySelector('#profile-details')
+  const refreshButton = document.querySelector('#refresh-profile')
+  refreshButton.addEventListener('click', () => loadOwnProfile(feedback, details, refreshButton))
+  await loadOwnProfile(feedback, details, refreshButton)
 }
 async function render() {
   if (loading) return renderLoading()
   if (!isSupabaseConfigured || !session?.user) return renderLogin()
   const role = session.user.app_metadata?.role
   if (role === 'ADMINISTRADOR') return renderAdmin()
-  if (role === 'FUNCIONARIO') return renderEmployee()
+  if (role === 'FUNCIONARIO') return await renderEmployee()
   return renderUnauthorized()
 }
 
