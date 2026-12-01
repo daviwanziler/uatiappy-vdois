@@ -23,8 +23,7 @@ values (true)
 on conflict (singleton) do nothing;
 
 alter table public.initial_admin_bootstrap_state enable row level security;
-revoke all on public.initial_admin_bootstrap_state from public, anon, authenticated;
-grant select, insert, update on public.initial_admin_bootstrap_state to service_role;
+revoke all on public.initial_admin_bootstrap_state from public, anon, authenticated, service_role;
 
 create or replace function public.claim_initial_admin_bootstrap(p_email text)
 returns table(claimed boolean, state text, attempt_id uuid, user_id uuid)
