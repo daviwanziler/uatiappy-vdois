@@ -147,6 +147,46 @@ begin
 end;
 $$;
 
+
+create or replace function public.release_initial_admin_bootstrap(p_attempt_id uuid)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  v_state public.initial_admin_bootstrap_state%rowtype;
+begin
+  perform pg_advisory_xact_lock(hashtextextended('uatiappy-initial-admin-bootstrap', 0));
+  select * into v_state
+  from public.initial_admin_bootstrap_state
+  where singleton = true
+  for update;
+
+  if v_state.status <> 'IN_PROGRESS' or v_state.attempt_id <> p_attempt_id then
+    return false;
+  end if;
+
+  -- Never release a reservation if Auth may already contain the account.
+  if exists (
+    select 1 from auth.users
+    where raw_app_meta_data ->> 'initial_admin_bootstrap_attempt_id' = p_attempt_id::text
+  ) then
+    return false;
+  end if;
+
+  update public.initial_admin_bootstrap_state
+  set status = 'NOT_STARTED',
+      attempt_id = null,
+      email = null,
+      lease_expires_at = null
+  where singleton = true;
+  return true;
+end;
+$;
+
+revoke all on function public.release_initial_admin_bootstrap(uuid) from public, anon, authenticated;
+grant execute on function public.release_initial_admin_bootstrap(uuid) to service_role;
 revoke all on function public.claim_initial_admin_bootstrap(text) from public, anon, authenticated;
 revoke all on function public.complete_initial_admin_bootstrap(uuid, uuid) from public, anon, authenticated;
 grant execute on function public.claim_initial_admin_bootstrap(text) to service_role;
