@@ -19,7 +19,7 @@ export function corsHeadersFor(request: Request) {
     : localDevelopment ? ['http://localhost:5173', 'http://127.0.0.1:5173'] : []
   const allowed = !origin || allowedOrigins.includes(origin)
   const headers: Record<string, string> = {
-    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-bootstrap-secret',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
     'Vary': 'Origin',
   }
