@@ -2,3 +2,7 @@
 # Employee accounts are provisioned only by the authenticated admin Edge Function.
 [auth]
 enable_signup = false
+
+# The one-time endpoint authenticates with a high-entropy server secret instead of a user JWT.
+[functions.admin-bootstrap-initial-admin]
+verify_jwt = false
