@@ -1,12 +1,14 @@
 # Requisitos e escopo do MVP — UatiAppy
 
+> **Atualização de plataforma — 25/11/2026:** o UatiAppy será uma única aplicação Web responsiva, acessível por um link no navegador em celulares e computadores. Não será aplicativo nativo nem PWA e não exigirá instalação. A direção proposta para o frontend é HTML, CSS e JavaScript puro (Vanilla JavaScript), sem React ou Vite. VS Code será o editor; Supabase/PostgreSQL, Vercel, GitHub e GitHub Actions compõem a infraestrutura prevista. Referências anteriores a React Native/Expo ou distribuição mobile neste documento foram substituídas por esta direção Web.
+
 > **Status:** versão inicial para revisão da equipe e validação do orientador.  
 > **Branch de documentação:** `docs/requisitos-escopo-mvp`.  
 > **Objetivo:** manter uma referência única para os requisitos funcionais, requisitos não funcionais, regras de negócio e limites do MVP.
 
 ## 1. Visão geral
 
-O UatiAppy é um projeto acadêmico de aplicação web institucional de comunicação, responsiva e com abordagem Mobile First. O objetivo do MVP é demonstrar a troca de mensagens de texto entre dois usuários, com autenticação, persistência, histórico e controle de acesso.
+O UatiAppy é um projeto acadêmico de aplicação Web responsiva para comunicação institucional. O sistema será acessado por um único link no navegador, em celulares e computadores. O objetivo do MVP é demonstrar a troca de mensagens de texto entre dois usuários, com autenticação, persistência, histórico e controle de acesso.
 
 Este documento consolida o escopo conhecido até o momento. Decisões ainda não confirmadas estão identificadas como **pendências de validação** e não devem ser tratadas como requisitos aprovados.
 
@@ -40,7 +42,7 @@ Requisitos funcionais descrevem os serviços e comportamentos que o sistema deve
 - A administração define a senha inicial, entrega as credenciais ao funcionário e também define uma nova senha quando solicitada. O funcionário não realiza cadastro, alteração ou redefinição de senha por conta própria.
 - O RF-003 cobre apenas identificação e informações básicas necessárias à comunicação. Edição avançada de perfil e foto não estão assumidas como parte do MVP.
 - No RF-010, a equipe deve definir precisamente o significado de cada estado (por exemplo, enviado ao servidor, recebido pelo dispositivo destinatário e entregue à conversa). Não presumir confirmação de leitura: ela não está definida no escopo atual.
-- O envio e recebimento em tempo real é uma expectativa de experiência do produto, mas a tecnologia e o mecanismo de atualização deve seguir a arquitetura Web/Supabase e ser validado em testes.
+- O envio e recebimento em tempo real é uma expectativa de experiência do produto, mas a tecnologia e o mecanismo de atualização ainda dependem da decisão arquitetural.
 
 ## 3. Requisitos não funcionais (RNF)
 
@@ -53,7 +55,7 @@ Requisitos não funcionais estabelecem atributos de qualidade e restrições de 
 | RNF-003 | Segurança | Funcionalidades e dados restritos devem exigir autenticação válida. | Testar acesso autenticado e tentativas de acesso sem sessão. |
 | RNF-004 | Privacidade e autorização | Cada usuário deve acessar somente conversas das quais participa. | Testar acesso cruzado entre contas e conversas não autorizadas. |
 | RNF-005 | Confiabilidade | Mensagens confirmadas como armazenadas devem permanecer disponíveis após encerrar e iniciar uma nova sessão. | Enviar, encerrar sessão, autenticar novamente e verificar a recuperação do histórico. |
-| RNF-006 | Compatibilidade Web responsiva | A aplicação deve funcionar em navegadores modernos de celulares, tablets e computadores, com interface responsiva e prioridade para telas pequenas. | A equipe deve registrar navegadores e larguras de viewport alvo e validar em dispositivos móveis e desktops. |
+| RNF-006 | Compatibilidade Web responsiva | A aplicação deve funcionar em navegadores acordados pela equipe, em celulares e computadores, adaptando sua interface a diferentes larguras de tela. | A equipe deve registrar os navegadores, versões e tamanhos de viewport usados nos testes antes da validação. |
 | RNF-007 | Integridade | O sistema deve preservar conteúdo, autoria e associação da mensagem à conversa. | Verificar dados após envio, recuperação e atualização do histórico. |
 | RNF-008 | Manutenibilidade | O código deve ser organizado em componentes/módulos com responsabilidades claras e convenções documentadas. | Revisar estrutura, padrões de código e legibilidade em pull requests. |
 | RNF-009 | Consistência de estado | O estado apresentado para uma mensagem deve refletir as confirmações efetivamente recebidas pelo sistema. | Testar sucesso, atraso, falha e reconexão; documentar transições permitidas. |
@@ -110,10 +112,10 @@ O MVP (Produto Mínimo Viável) contempla o conjunto mínimo de funcionalidades 
 
 Os itens abaixo não devem ser considerados tarefas obrigatórias da primeira entrega, salvo aprovação explícita de mudança de escopo:
 
-- Conversas em grupo.
+- Conversas em grupo (fora do MVP, prioridade mínima).
 - Envio de imagens, vídeos, documentos e outros anexos.
 - Edição ou exclusão de mensagens.
-- Notificações push.
+- Notificações de mensagens: não fazem parte do produto e não serão implementadas.
 - Confirmação de leitura, caso não seja aprovada como parte do escopo.
 - Recursos avançados de perfil, presença ou personalização.
 
@@ -183,10 +185,10 @@ Antes de iniciar uma implementação, a equipe deve conferir se já existe uma I
 - Definir como o usuário localizará o outro participante.
 - Confirmar o significado e as transições dos estados da mensagem.
 - Decidir se a entrega em tempo real é requisito obrigatório e qual mecanismo será adotado.
-- A stack principal para esta entrega é Web Mobile First: HTML5, CSS3, Vanilla JavaScript, Supabase/PostgreSQL, Supabase Auth, Edge Functions e Vercel. Registrar eventual validação formal do orientador, se exigida pelo processo acadêmico.
-- Definir a matriz de navegadores e viewports suportados e os dispositivos usados nos testes responsivos.
-- Confirmar a estratégia de builds, testes em dispositivos e distribuição do aplicativo.
-- Confirmar quais serviços Supabase serão utilizados (Auth, PostgreSQL, Realtime, RLS e demais recursos), conforme os requisitos.
+- A plataforma definida é uma aplicação Web responsiva, acessada por um único link em celulares e computadores. A abordagem inicial será HTML, CSS e JavaScript puro, sem React ou Vite; VS Code será o editor. Supabase/PostgreSQL, Vercel, GitHub e GitHub Actions compõem a infraestrutura prevista. Registrar a validação da abordagem com a equipe e eventual validação formal do orientador, se exigida.
+- Definir navegadores, versões e tamanhos de tela que serão suportados e testados.
+- Definir a estrutura dos arquivos e módulos JavaScript, além da estratégia de testes Web.
+- Validar a configuração e o funcionamento do Supabase Auth, PostgreSQL, RLS e Edge Functions nos ambientes do projeto. A adoção do Supabase Realtime permanece pendente de decisão.
 - Estabelecer metas mensuráveis para desempenho e demais RNFs que exigirem quantificação.
 - Confirmar se todos os itens listados no MVP são compatíveis com o prazo e as orientações acadêmicas.
 
@@ -196,7 +198,7 @@ Esta seção reúne a seleção de diagramas definida pela equipe para documenta
 
 **Convenções importantes:**
 - Os diagramas devem representar somente o escopo funcional atualmente descrito neste documento.
-- Elementos arquiteturais são conceituais enquanto serviços Supabase, componentes concretos e infraestrutura Web não forem validados.
+- Elementos arquiteturais são conceituais enquanto serviços Supabase, componentes concretos e infraestrutura de hospedagem Web não forem validados.
 - Estados e confirmações de mensagem ainda dependem de validação; não interpretar os exemplos como confirmação de leitura.
 - Os blocos PlantUML são fontes editáveis. Para visualizar os desenhos, é necessário renderizá-los com uma ferramenta compatível com PlantUML.
 
@@ -276,7 +278,7 @@ end note
 @startuml
 title UatiAppy - Diagrama de Componentes (visao logica)
 
-component "Aplicação Web responsiva (HTML/CSS/Vanilla JS)" as UI
+component "Aplicação Web responsiva (HTML, CSS e JavaScript puro)" as UI
 component "Area Administrativa (perfil Administrador)" as ADMINUI
 component "Responsabilidade de Autenticacao e Autorizacao" as AUTH
 component "Responsabilidade de Conversas" as CONV
@@ -294,11 +296,11 @@ CONV --> DATA : dados de conversa
 MSG --> DATA : mensagens
 
 note bottom
-  Divisão conceitual para aplicação Web responsiva Mobile First.
+  Divisão conceitual para aplicação Web responsiva.
   Administrador e Funcionário usam o aplicativo com
   permissões distintas. A autorização deve ser aplicada
   no backend, não apenas na interface.
-  Stack Web definida: HTML5, CSS3 e JavaScript (Vanilla JS), com Supabase no backend.
+  Plataforma definida: aplicação Web responsiva com HTML, CSS e JavaScript puro, sem framework no MVP.
 end note
 @enduml
 ```
@@ -389,40 +391,49 @@ end note
 
 #### 10.1.5 Diagrama de Implantação
 
-**Objetivo:** representar os nós lógicos da aplicação Web responsiva, do backend e da persistência. A interface é HTML5/CSS3/Vanilla JS, hospedada na Vercel; Supabase fornece backend e PostgreSQL.
+**Objetivo:** representar os nós lógicos dos navegadores em celulares e computadores, da hospedagem Web, do backend e da persistência. A aplicação Web usa HTML, CSS e JavaScript puro; a configuração final dos serviços Supabase ainda depende de definição.
 
 **Rastreabilidade:** RNF-002, RNF-003, RNF-005, RNF-006 e RNF-010.
 
 ```plantuml
 @startuml
-title UatiAppy - Diagrama de Implantacao (visao conceitual)
+title UatiAppy - Diagrama de Implantacao Web responsiva
 
-node "Navegador do Administrador" as ADMINDEVICE {
-  artifact "Aplicação UatiAppy (Web responsiva)" as ADMINAPP
+node "Navegador em celular" as MOBILE {
+  artifact "UatiAppy Web responsiva" as MOBILEAPP
 }
-node "Navegador do Funcionário" as USERDEVICE {
-  artifact "Aplicação UatiAppy (Web responsiva)" as USERAPP
+node "Navegador em computador" as DESKTOP {
+  artifact "UatiAppy Web responsiva" as DESKTOPAPP
 }
-node "Serviços Backend (Supabase proposto)" as BACKEND {
-  artifact "Autenticação e Autorização" as AUTH
-  artifact "Gerenciamento administrativo de contas" as ACCOUNT
-  artifact "Serviços de conversas e mensagens" as CHAT
+node "Hospedagem Web — Vercel" as HOST {
+  artifact "Aplicacao Web publicada\nHTML, CSS e JavaScript puro" as WEBAPP
+}
+cloud "Backend — Supabase" as BACKEND {
+  component "Servicos/API" as API
+  component "Supabase Auth" as AUTH
   database "PostgreSQL" as DB
+  component "Supabase Edge Functions\noperacoes administrativas privilegiadas" as ADMIN
 }
 
-ADMINAPP --> AUTH : autenticação e perfil
-USERAPP --> AUTH : login
-ADMINAPP --> ACCOUNT : criar / redefinir / bloquear / desativar
-USERAPP --> CHAT : conversas e mensagens
-AUTH --> DB : validar conta, perfil e status
-ACCOUNT --> DB : criar / atualizar contas
-CHAT --> DB : leitura e gravação
+MOBILEAPP --> WEBAPP : HTTPS / mesmo endereco
+DESKTOPAPP --> WEBAPP : HTTPS / mesmo endereco
+WEBAPP --> API : SDK/API — HTTPS
+API --> AUTH : autenticação e sessões
+API --> DB : leitura e gravacao autorizadas
+ADMIN --> API : operações privilegiadas via Edge Functions
+
+cloud "GitHub" as GITHUB
+cloud "GitHub Actions" as ACTIONS
+GITHUB --> ACTIONS : eventos do repositorio
+ACTIONS --> HOST : verificacoes e deploy configurados
 
 note bottom
-  Visão lógica Web Mobile First. HTML5, CSS3 e Vanilla JS
-  são servidos pela Vercel; Supabase Auth, Edge Functions e PostgreSQL
-  compõem o backend. Segredos privilegiados permanecem no servidor.
-  Contas bloqueadas/desativadas não podem acessar o sistema.
+  Um unico sistema Web responsivo para celular e computador.
+  Nao e aplicativo nativo nem PWA; nao exige instalacao.
+  JavaScript, Supabase/PostgreSQL, Vercel, GitHub e
+  GitHub Actions estao definidos. HTML, CSS e JavaScript puro compoem o frontend. Recursos
+  Supabase especificos ainda serao formalizados.
+  Segredos e chaves privilegiadas nunca ficam no navegador.
 end note
 @enduml
 ```
@@ -631,10 +642,10 @@ ref over Usuario, App : Logout
 
 - Validar com o PO os atores Administrador e Funcionário e os limites de acesso de cada perfil.
 - Confirmar o modelo de domínio, atributos e multiplicidades do diagrama de classes.
-- Revisar a divisão lógica de componentes conforme a arquitetura Web Mobile First registrada na ADR-001.
+- Revisar a divisão lógica de componentes com base na arquitetura que a equipe vier a escolher.
 - Validar a sintaxe e a aplicação do perfil UML, incluindo estereótipos e metaclasses estendidas.
 - Substituir os valores ilustrativos do diagrama de objetos por um cenário acadêmico aprovado, sem usar dados pessoais reais.
-- Atualizar o diagrama de implantação conforme forem definidos os serviços Supabase, ambientes, builds e distribuição; a stack Web Mobile First está definida e a visão atual permanece conceitual.
+- Atualizar o diagrama de implantação conforme forem definidos os serviços Supabase, ambientes, estrutura dos arquivos, navegadores suportados e fluxo de deploy; a visão atual permanece conceitual.
 - Definir os estados oficiais da mensagem, eventos, transições e confirmações.
 - Confirmar se a entrega ao destinatário depende de ele estar online e como essa condição será identificada.
 - Revisar a visão geral de interação e ajustar sua notação ao padrão de modelagem adotado pela equipe.
@@ -642,7 +653,7 @@ ref over Usuario, App : Logout
 
 ## 11. Controle de alterações
 
-Esta versão incorpora as decisões de negócio informadas pelo PO em 25/11/2026: cadastro centralizado pela administração; senha inicial definida pela administração; redefinição de senha feita pela administração; bloqueio/desativação de contas pela administração; perfil Administrador com área exclusiva. Em 27/11/2026, a decisão registrada para esta entrega passou a ser aplicação Web responsiva Mobile First: HTML5, CSS3 e Vanilla JavaScript no frontend; Supabase/PostgreSQL no backend; Supabase Auth e Edge Functions para autenticação e operações privilegiadas; Vercel para hospedagem Web; GitHub/GitHub Actions para versionamento e CI. Esta decisão substitui a referência anterior a React Native/Expo. Permanecem pendentes eventual validação formal do orientador (se exigida) e a definição dos serviços Supabase, ambientes e pipeline de build/publicação efetivamente necessários. Alterações de escopo devem ser discutidas com o PO, avaliadas tecnicamente pelo TechLead, comunicadas à equipe e submetidas à validação do orientador quando necessário.
+Esta versão incorpora as decisões de negócio informadas pelo PO em 25/11/2026: cadastro centralizado pela administração; senha inicial definida pela administração; redefinição de senha feita pela administração; bloqueio/desativação de contas pela administração; perfil Administrador com área exclusiva. A plataforma definida foi atualizada para aplicação Web responsiva, acessível por um único link em navegadores de celulares e computadores, sem aplicativo nativo e sem PWA. HTML, CSS e JavaScript puro ficam registrados como abordagem inicial do frontend para o MVP, sem React ou Vite. VS Code será o editor; Supabase/PostgreSQL, Vercel, GitHub e GitHub Actions compõem a infraestrutura. A abordagem poderá ser reavaliada mediante justificativa técnica e alinhamento com a equipe. Permanecem pendentes eventual validação formal do orientador (se exigida), a validação das configurações dos serviços Supabase nos ambientes e os fluxos de deploy necessários. Alterações de escopo devem ser discutidas com o PO, avaliadas tecnicamente pelo TechLead, comunicadas à equipe e submetidas à validação do orientador quando necessário.
 
 ---
 **UatiAppy — documentação de requisitos e escopo do MVP.**

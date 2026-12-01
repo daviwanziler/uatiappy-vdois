@@ -60,7 +60,7 @@ A Vercel hospeda o frontend Web, não um aplicativo nativo. A configuração de 
 - Nunca expor `service_role`; somente Edge Functions/ambiente confiável podem usá-la.
 - Aplicar autorização no backend/banco; não confiar apenas na interface.
 - Não habilitar autocadastro público sem mudança formal de requisito.
-- PWA, offline, notificações push e distribuição em lojas não fazem parte desta decisão.
+- PWA, offline e distribuição em lojas não fazem parte desta decisão. O produto não terá notificações de mensagens.
 - Não tratar componentes ou serviços documentados como implementados sem evidência.
 
 ## 8. Relação com o planejamento

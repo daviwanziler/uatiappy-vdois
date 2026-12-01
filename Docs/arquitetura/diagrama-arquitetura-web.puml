@@ -57,7 +57,7 @@ note bottom
   Stack definida: HTML5, CSS3, Vanilla JavaScript,
   Supabase Auth, Edge Functions, PostgreSQL/RLS,
   Vercel e GitHub Actions.
-  PWA/offline e notificações push não são presumidos
-  como implementados; exigem decisão e validação próprias.
+  PWA e funcionamento offline não fazem parte da decisão atual.
+  O produto não terá notificações de mensagens.
 end note
 @enduml
