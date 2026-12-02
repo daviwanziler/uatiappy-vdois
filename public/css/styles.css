@@ -42,3 +42,28 @@ button:disabled{opacity:.55;cursor:not-allowed}
 @media(min-width:700px){.dashboard-shell{padding:40px 24px 64px}.auth-shell{padding:32px 24px}}
 @media(max-width:600px){.employee-row,.section-heading{align-items:stretch;flex-direction:column}.employee-actions{justify-content:flex-start}.employee-actions button{flex:1}}
 @media(prefers-reduced-motion:no-preference){button{transition:background-color .15s ease,opacity .15s ease}}
+
+
+/* Issue #93 — conversation history */
+.conversation-card{max-width:820px}
+.conversation-heading{display:flex;align-items:center;gap:16px;margin-bottom:20px}
+.conversation-heading h2{font-size:1.25rem}
+.conversation-list{margin:0;padding:0;list-style:none}
+.conversation-list li{border-top:1px solid #e5e7eb}
+.conversation-item{display:flex;width:100%;min-height:76px;align-items:center;gap:12px;padding:12px 4px;border:0;background:transparent;text-align:left;cursor:pointer}
+.conversation-item:hover{background:#f8fafc}
+.conversation-avatar{display:grid;flex:0 0 44px;height:44px;place-items:center;border-radius:50%;background:#dbeafe;color:#1d4ed8;font-weight:800}
+.conversation-item-content{display:grid;flex:1;min-width:0;gap:5px}
+.conversation-item-content strong{color:#172033}
+.conversation-preview{overflow:hidden;color:#64748b;font-size:.9rem;text-overflow:ellipsis;white-space:nowrap}
+.conversation-item-time{align-self:flex-start;padding-top:4px;color:#64748b;font-size:.75rem;white-space:nowrap}
+.conversation-empty{padding:28px 12px;color:#64748b;text-align:center}
+.message-history{display:flex;flex-direction:column;gap:14px;padding:16px 0}
+.chat-message{width:min(88%,560px);padding:13px 15px;border:1px solid #e2e8f0;border-radius:16px;background:#f8fafc;overflow-wrap:anywhere}
+.chat-message-incoming{align-self:flex-start;border-top-left-radius:5px}
+.chat-message-outgoing{align-self:flex-end;border-color:#bfdbfe;border-top-right-radius:5px;background:#eff6ff}
+.chat-message-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;color:#475569;font-size:.75rem}
+.chat-message-meta strong{color:#1d4ed8}
+.chat-message-body{margin:10px 0;line-height:1.6;white-space:pre-wrap}
+.message-status{display:block;color:#64748b;font-size:.75rem;text-align:right}
+@media(max-width:600px){.conversation-heading{align-items:flex-start;flex-direction:column}.chat-message{width:95%}.conversation-item{gap:9px}.conversation-item-time{font-size:.68rem}}
