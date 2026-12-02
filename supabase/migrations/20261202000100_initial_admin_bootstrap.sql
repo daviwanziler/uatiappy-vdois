@@ -76,8 +76,8 @@ begin
       return;
     end if;
 
-    -- Reuse the same attempt UUID after lease expiry so an Auth user created
-    -- before a network/process failure can be recovered without duplication.
+    -- Reuse the same attempt UUID after lease expiry so an Auth metadata update
+    -- interrupted by a network/process failure can be recovered safely.
     update public.initial_admin_bootstrap_state
     set lease_expires_at = now() + interval '10 minutes'
     where singleton = true
