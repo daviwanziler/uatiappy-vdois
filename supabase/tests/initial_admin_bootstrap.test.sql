@@ -1,7 +1,7 @@
 -- Tests for the one-time initial administrator bootstrap state machine.
 begin;
 create extension if not exists pgtap with schema extensions;
-select extensions.plan(16);
+select extensions.plan(19);
 
 \set bootstrap_user '77777777-7777-4777-8777-777777777777'
 
@@ -40,6 +40,13 @@ select extensions.is(
   'bootstrap begins in the NOT_STARTED state'
 );
 
+select extensions.throws_ok(
+  'select * from public.claim_initial_admin_bootstrap(''not-an-email'')',
+  '22023',
+  'E-mail inválido.',
+  'bootstrap rejects malformed email before reserving the state'
+);
+
 select attempt_id as bootstrap_attempt_id
 from public.claim_initial_admin_bootstrap('bootstrap-admin@uatiappy.test')
 where claimed
@@ -69,6 +76,28 @@ insert into auth.users(
     'initial_admin_bootstrap_attempt_id', :'bootstrap_attempt_id'
   ),
   '{}', now(), now()
+);
+
+select extensions.throws_ok(
+  format(
+    'select public.complete_initial_admin_bootstrap(%L::uuid, %L::uuid)',
+    '88888888-8888-4888-8888-888888888888',
+    :'bootstrap_user'
+  ),
+  '42501',
+  'Tentativa de bootstrap inválida.',
+  'bootstrap rejects a completion request with an unrelated attempt UUID'
+);
+
+select extensions.throws_ok(
+  format(
+    'select public.complete_initial_admin_bootstrap(%L::uuid, %L::uuid)',
+    :'bootstrap_attempt_id',
+    '88888888-8888-4888-8888-888888888888'
+  ),
+  '42501',
+  'Conta Auth não corresponde à tentativa de bootstrap.',
+  'bootstrap rejects a different Auth user even when the attempt UUID is correct'
 );
 
 select extensions.ok(
