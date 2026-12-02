@@ -1,7 +1,7 @@
 -- Tests for the one-time initial administrator bootstrap state machine.
 begin;
 create extension if not exists pgtap with schema extensions;
-select extensions.plan(19);
+select extensions.plan(20);
 
 \set bootstrap_user '77777777-7777-4777-8777-777777777777'
 
@@ -32,6 +32,12 @@ select extensions.ok(
 select extensions.ok(
   has_function_privilege('service_role', 'public.release_initial_admin_bootstrap(uuid)', 'EXECUTE'),
   'service role can release a failed bootstrap reservation'
+);
+
+select extensions.is(
+  (select count(*)::integer from public.initial_admin_bootstrap_state),
+  1,
+  'the bootstrap state table maintains exactly one singleton row'
 );
 
 select extensions.is(
