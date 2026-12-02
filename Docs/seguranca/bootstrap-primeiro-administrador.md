@@ -2,120 +2,105 @@
 
 ## Objetivo e limites
 
-O primeiro administrador é criado por uma Supabase Edge Function server-side chamada
-`admin-bootstrap-initial-admin`. Não existe formulário público de bootstrap e o
-frontend não recebe a chave `service_role`.
+O primeiro administrador é uma conta Auth já existente, confirmada e previamente
+definida pelo TechLead. A Edge Function `admin-bootstrap-initial-admin` promove
+exclusivamente essa conta. Ela não cria uma nova conta, não altera senha e não
+aceita e-mail ou ID enviados no corpo da requisição.
 
-O mecanismo usa um segredo de uso único, configurado no ambiente da Edge Function,
-e uma máquina de estados PostgreSQL com bloqueio transacional. Depois que o primeiro
-administrador é confirmado como `ADMINISTRADOR` e `ACTIVE`, o bootstrap fica
-permanentemente encerrado. A criação normal de funcionários continua dependendo
-de um administrador autenticado.
+O procedimento exige duas provas independentes:
+- sessão Supabase Auth válida da própria conta que será promovida;
+- segredo temporário de alta entropia enviado no cabeçalho `x-bootstrap-secret`.
+
+O ID permitido é fixado no segredo server-side `INITIAL_ADMIN_USER_ID`. Depois
+que o bootstrap é concluído, a máquina de estados PostgreSQL impede novas
+execuções. O segredo deve ser removido do ambiente após a confirmação.
 
 ## Requisitos de segurança
 
 - `INITIAL_ADMIN_BOOTSTRAP_SECRET`: segredo aleatório de pelo menos 32 bytes,
   configurado somente como segredo da Edge Function.
-- `SUPABASE_SERVICE_ROLE_KEY`: fornecida ao runtime server-side da Edge Function;
-  nunca colocar no navegador, no frontend ou em arquivos versionados.
-- A função não aceita sessão de funcionário nem permite escolher o papel: cria
-  exclusivamente `ADMINISTRADOR`.
-- O segredo não é persistido no banco nem escrito nos logs.
-- A reserva tem lease de 10 minutos e usa o mesmo identificador na recuperação.
-  Se o Auth criar a conta e a resposta for interrompida, uma repetição com o mesmo
-  e-mail recupera a conta correlacionada em vez de criar outra.
-- Uma conta existente com o mesmo e-mail, mas sem a correlação de bootstrap, não
-  é promovida. A reserva é liberada para permitir outro e-mail.
-- Não habilitar autocadastro. A função fica fora do fluxo normal de login e cadastro.
+- `INITIAL_ADMIN_USER_ID`: UUID da conta Auth previamente escolhida e confirmada.
+- `SUPABASE_ANON_KEY` e `SUPABASE_SERVICE_ROLE_KEY`: disponíveis somente no
+  runtime server-side; a service role nunca pode ser exposta ao navegador.
+- A função exige JWT válido (`verify_jwt = true`) e valida novamente a sessão
+  com `auth.getUser`.
+- A conta autenticada precisa corresponder exatamente ao ID configurado e ter
+  e-mail confirmado.
+- O banco reserva uma tentativa com lock transacional e lease de 10 minutos.
+  A recuperação reutiliza o mesmo UUID de tentativa.
+- O metadado `app_metadata` é atualizado por operação privilegiada. O gatilho
+  existente cria o perfil como `ADMINISTRADOR` e `ACTIVE`.
+- `user_metadata` não é utilizado para conceder privilégios.
+- O segredo não é persistido no banco, enviado na URL ou escrito nos logs.
 
-## Ambiente local
+## Preparação do segredo
 
-1. Inicie somente a stack Supabase local descartável, nunca use `supabase link`,
-   `--linked` ou `--remote` para este procedimento.
-2. Gere um segredo aleatório no PowerShell:
+No PowerShell, gere um segredo aleatório de 32 bytes:
 
-   ```powershell
-   $bootstrapSecret = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
-   ```
+```powershell
+$rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+$bytes = New-Object byte[] 32
+$rng.GetBytes($bytes)
+$bootstrapSecret = [BitConverter]::ToString($bytes).Replace('-', '').ToLowerInvariant()
+$rng.Dispose()
+```
 
-3. Crie o arquivo local ignorado pelo Git `supabase/functions/.env` com:
+Configure no Supabase Dashboard → Edge Functions → Secrets:
 
-   ```env
-   INITIAL_ADMIN_BOOTSTRAP_SECRET=COLE_O_SEGREDO_GERADO_AQUI
-   ```
+- `INITIAL_ADMIN_BOOTSTRAP_SECRET`: valor gerado acima.
+- `INITIAL_ADMIN_USER_ID`: UUID da conta Auth escolhida.
 
-   Não compartilhe esse arquivo nem o adicione ao Git.
+Não coloque esses valores em código frontend, arquivos versionados, mensagens,
+URLs ou logs. Não compartilhe o segredo.
 
-4. Sirva a função localmente:
+## Execução controlada
 
-   ```powershell
-   supabase functions serve admin-bootstrap-initial-admin --env-file supabase/functions/.env
-   ```
+1. Faça merge da PR após CI, testes pgTAP e revisão do SQA/TechLead.
+2. Aplique a migration e faça deploy da Edge Function
+   `admin-bootstrap-initial-admin`.
+3. Confirme que o ID configurado corresponde à conta Auth pretendida e que o
+   e-mail dessa conta está confirmado.
+4. Entre no UatiAppy com a própria conta que será promovida e obtenha uma sessão
+   válida. A operação não aceita uma sessão de outra pessoa.
+5. Faça uma chamada POST para
+   `/functions/v1/admin-bootstrap-initial-admin`, enviando:
+   - `Authorization: Bearer <access_token_da_propria_conta>`
+   - `x-bootstrap-secret: <segredo_temporario>`
+   - `Content-Type: application/json`
 
-5. Em outro PowerShell, chame o endpoint local. Use a URL e a chave pública anon
-   da stack local; não use a chave service_role no cliente:
+   O corpo da requisição é vazio. Não envie e-mail, ID ou senha.
+6. Confirme resposta de sucesso e verifique no banco que o perfil está como
+   `ADMINISTRADOR` e `ACTIVE`.
+7. Remova imediatamente `INITIAL_ADMIN_BOOTSTRAP_SECRET` dos segredos da função.
+   Mantenha `INITIAL_ADMIN_USER_ID` somente enquanto for necessário para auditoria
+   operacional; a máquina de estados já impede uma segunda promoção.
 
-   ```powershell
-   $body = @{
-     email = "admin.teste@uatiappy.test"
-     password = "Defina-Uma-Senha-Forte-2026!"
-   } | ConvertTo-Json
+**Não execute o bootstrap em produção antes da aprovação explícita do TechLead.**
+Nenhuma alteração remota deve ser feita durante testes locais ou CI.
 
-   Invoke-RestMethod -Method Post `
-     -Uri "http://127.0.0.1:54321/functions/v1/admin-bootstrap-initial-admin" `
-     -Headers @{
-       "Content-Type" = "application/json"
-       "x-bootstrap-secret" = $bootstrapSecret
-     } `
-     -Body $body
-   ```
+## Recuperação e respostas
 
-   A senha acima é apenas um exemplo de formato; substitua por uma senha exclusiva
-   de teste e não a reutilize em produção.
+A reserva expira em 10 minutos. Se a atualização de metadados for concluída, mas
+a finalização SQL falhar, não crie outra conta nem altere manualmente o perfil.
+Aguarde a expiração e repita a mesma chamada autenticada pela mesma conta e com
+o mesmo segredo temporário. A função reutilizará o identificador da tentativa e
+tentará concluir a operação.
 
-6. Confirme que a resposta indica `bootstrapCompleted: true`, papel
-   `ADMINISTRADOR` e status `ACTIVE`. Em seguida, faça login pela interface
-   normal com as credenciais definidas. Nunca repita o bootstrap depois de concluído.
-
-Se a resposta for HTTP 202 com `PENDING_FINALIZATION`, não crie outra conta.
-Aguarde a lease de 10 minutos e repita a solicitação com o mesmo e-mail e a mesma
-senha para permitir a recuperação correlacionada.
-
-## Ambiente hospedado
-
-A implantação em produção exige uma mudança operacional explícita e aprovação do
-TechLead. Antes de executar:
-
-1. Faça deploy da migration e da Edge Function revisadas.
-2. Configure `INITIAL_ADMIN_BOOTSTRAP_SECRET` em Supabase Dashboard → Edge Functions
-   → Secrets. Gere um segredo novo, forte e exclusivo.
-3. Confirme que `SUPABASE_SERVICE_ROLE_KEY` está disponível apenas no runtime
-   server-side da função.
-4. Execute o bootstrap uma única vez por um cliente administrativo controlado,
-   sem colocar o segredo em código frontend, URL, query string ou logs.
-5. Confirme o papel e o status do perfil. Após o sucesso, o banco rejeita novas
-   inicializações, mesmo que o segredo ainda exista.
-6. Remova o segredo `INITIAL_ADMIN_BOOTSTRAP_SECRET` do ambiente da função após
-   a criação inicial. Não remova a `service_role` necessária às demais funções.
-
-Não execute o procedimento em produção como parte dos testes locais ou do CI.
-
-## Respostas esperadas
-
-- `201`: administrador criado e bootstrap concluído.
-- `202`: conta criada, mas finalização pendente; repetir a mesma solicitação após
-  a lease expirar para recuperação.
-- `400`: payload, e-mail ou senha inválidos.
-- `401`: segredo ausente ou incorreto.
+- `200`: administrador criado e bootstrap concluído.
+- `202`: atualização/finalização pendente; aguarde a lease e repita a mesma chamada.
+- `400`: método ou requisição inválida.
+- `401`: JWT ou segredo ausente/incorreto.
+- `403`: sessão não corresponde à conta configurada.
 - `409`: bootstrap já concluído, em andamento, reservado para outro e-mail ou
-  já existe uma conta com o e-mail escolhido.
-- `503`: configuração ou recuperação indisponível; não tente criar outra conta
-  com outro e-mail antes de verificar o estado.
+  já existe administrador.
+- `503`: configuração ou reserva indisponível; não tente promover outra conta
+  antes de verificar o estado.
 
 ## Testes
 
 - Deno: `deno test --allow-all supabase/functions/tests/bootstrap_test.ts`
-- Banco local: `npx supabase test db`
+- Banco local descartável: `npx supabase test db`
 
-O teste SQL verifica reserva única, concorrência, correlação exata com o usuário Auth,
-criação do perfil ativo e bloqueio permanente após conclusão.
+O teste SQL verifica reserva única, concorrência, correlação exata entre a
+tentativa e o usuário Auth, criação do perfil ativo e bloqueio permanente após
+a conclusão.
