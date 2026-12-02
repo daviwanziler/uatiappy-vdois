@@ -3,6 +3,6 @@
 [auth]
 enable_signup = false
 
-# The one-time endpoint authenticates with a high-entropy server secret instead of a user JWT.
+# The one-time endpoint requires both a valid user JWT and a high-entropy server secret.
 [functions.admin-bootstrap-initial-admin]
-verify_jwt = false
+verify_jwt = true
