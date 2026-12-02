@@ -29,6 +29,10 @@ select extensions.ok(
   has_function_privilege('service_role', 'public.complete_initial_admin_bootstrap(uuid, uuid)', 'EXECUTE'),
   'service role can finalize the bootstrap'
 );
+select extensions.ok(
+  has_function_privilege('service_role', 'public.release_initial_admin_bootstrap(uuid)', 'EXECUTE'),
+  'service role can release a failed bootstrap reservation'
+);
 
 select extensions.is(
   (select status from public.initial_admin_bootstrap_state where singleton = true),
