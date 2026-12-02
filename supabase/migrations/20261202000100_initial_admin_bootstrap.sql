@@ -152,7 +152,7 @@ returns boolean
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_state public.initial_admin_bootstrap_state%rowtype;
 begin
@@ -182,7 +182,7 @@ begin
   where singleton = true;
   return true;
 end;
-$;
+$$;
 
 revoke all on function public.release_initial_admin_bootstrap(uuid) from public, anon, authenticated;
 grant execute on function public.release_initial_admin_bootstrap(uuid) to service_role;
