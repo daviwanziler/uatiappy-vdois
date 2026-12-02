@@ -31,6 +31,8 @@ grant execute on function public.create_direct_conversation(uuid) to authenticat
 grant execute on function public.reserve_employee_creation_attempt(uuid, text, integer) to service_role;
 grant execute on function public.set_employee_creation_email_hash(uuid, text) to service_role;
 grant execute on function public.finish_employee_creation_attempt(uuid, text, text) to service_role;
+grant execute on function public.set_employee_creation_email_hash(uuid, text) to service_role;
+grant execute on function public.finish_employee_creation_attempt(uuid, text, text) to service_role;
 grant execute on function public.reconcile_employee_creation_by_email_hash(uuid, text) to service_role;
 grant execute on function public.record_employee_creation_account(uuid, uuid) to service_role;
 grant execute on function public.cleanup_employee_creation_audit() to service_role, postgres;
