@@ -1,9 +1,34 @@
 -- Tests for the one-time initial administrator bootstrap state machine.
 begin;
 create extension if not exists pgtap with schema extensions;
-select extensions.plan(9);
+select extensions.plan(16);
 
 \set bootstrap_user '77777777-7777-4777-8777-777777777777'
+
+select extensions.ok(
+  not has_table_privilege('anon', 'public.initial_admin_bootstrap_state', 'SELECT'),
+  'anon cannot read the bootstrap state table directly'
+);
+select extensions.ok(
+  not has_table_privilege('authenticated', 'public.initial_admin_bootstrap_state', 'SELECT'),
+  'authenticated cannot read the bootstrap state table directly'
+);
+select extensions.ok(
+  not has_function_privilege('anon', 'public.claim_initial_admin_bootstrap(text)', 'EXECUTE'),
+  'anon cannot claim the bootstrap reservation'
+);
+select extensions.ok(
+  not has_function_privilege('authenticated', 'public.complete_initial_admin_bootstrap(uuid, uuid)', 'EXECUTE'),
+  'authenticated cannot complete the bootstrap directly'
+);
+select extensions.ok(
+  has_function_privilege('service_role', 'public.claim_initial_admin_bootstrap(text)', 'EXECUTE'),
+  'service role can claim the bootstrap reservation'
+);
+select extensions.ok(
+  has_function_privilege('service_role', 'public.complete_initial_admin_bootstrap(uuid, uuid)', 'EXECUTE'),
+  'service role can finalize the bootstrap'
+);
 
 select extensions.is(
   (select status from public.initial_admin_bootstrap_state where singleton = true),
