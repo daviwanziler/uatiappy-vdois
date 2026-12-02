@@ -2,7 +2,7 @@ name: Frontend and security checks
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, fix/sqa-security-pr103]
   push:
     branches: [main]
 
@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: denoland/setup-deno@v2
       - name: Test Edge Function security helpers
-        run: deno test --allow-env supabase/functions/tests/security_test.ts
+        run: deno test --allow-env supabase/functions/tests/security_test.ts supabase/functions/tests/bootstrap_test.ts
 
   supabase-security:
     runs-on: ubuntu-latest
