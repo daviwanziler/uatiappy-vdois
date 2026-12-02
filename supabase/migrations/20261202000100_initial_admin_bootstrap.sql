@@ -1,3 +1,4 @@
+
 -- One-time, server-only bootstrap for the first UatiAppy administrator.
 -- The bootstrap secret is never stored in PostgreSQL; only the Edge Function reads it.
 
@@ -126,13 +127,17 @@ begin
     raise exception 'Conta Auth não corresponde à tentativa de bootstrap.' using errcode = '42501';
   end if;
 
-  if not exists (
-    select 1 from public.employee_profiles
-    where user_id = p_user_id
-      and role = 'ADMINISTRADOR'
-      and account_status = 'ACTIVE'
-  ) then
-    raise exception 'Perfil administrativo ativo não foi provisionado.' using errcode = '23514';
+  -- Activate only the administrator correlated to this validated bootstrap.
+  -- Never reactivate an account explicitly marked as BLOCKED.
+  update public.employee_profiles
+  set account_status = 'ACTIVE'
+  where user_id = p_user_id
+    and role = 'ADMINISTRADOR'
+    and account_status <> 'BLOCKED';
+
+  if not found then
+    raise exception 'Perfil administrativo não foi provisionado ou está bloqueado.'
+      using errcode = '23514';
   end if;
 
   update public.initial_admin_bootstrap_state
@@ -145,7 +150,6 @@ begin
   return true;
 end;
 $$;
-
 
 create or replace function public.release_initial_admin_bootstrap(p_attempt_id uuid)
 returns boolean
