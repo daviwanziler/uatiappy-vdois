@@ -1,3 +1,5 @@
+import { subscribeToConversationMessages } from './realtime-messages.js'
+
 const PAGE_SIZE = 30
 const MAX_MESSAGE_LENGTH = 10000
 
@@ -82,6 +84,7 @@ export async function renderMessaging(root, user, supabase) {
   let loadingOlder = false
   let hasMore = true
   let historyGeneration = 0
+  let realtimeSubscription = null
 
   async function loadConversations() {
     feedback.textContent = ''
@@ -127,7 +130,6 @@ export async function renderMessaging(root, user, supabase) {
     history.innerHTML = `${hasMore ? '<button type="button" data-load-older class="load-older">Carregar mensagens anteriores</button>' : '<p class="history-end">Início da conversa</p>'}${messages.map(item => renderMessage(item, user.id)).join('')}`
     history.querySelector('[data-load-older]')?.addEventListener('click', loadOlder)
     history.scrollTop = history.scrollHeight
-    return markerHtml
   }
 
   async function loadOlder() {
@@ -155,6 +157,8 @@ export async function renderMessaging(root, user, supabase) {
   }
 
   async function openConversation(id, name) {
+    realtimeSubscription?.()
+    realtimeSubscription = null
     historyGeneration += 1
     const generation = historyGeneration
     activeConversation = { id, name }
@@ -175,6 +179,34 @@ export async function renderMessaging(root, user, supabase) {
       root.querySelector('#chat-status').textContent = ''
       renderHistory()
       input.focus()
+      realtimeSubscription = subscribeToConversationMessages({
+        supabase,
+        conversationId: id,
+        onMessage: incoming => {
+          if (generation !== historyGeneration || activeConversation?.id !== id) return
+          messages = mergeMessages(messages, [incoming])
+          renderHistory()
+          void loadConversations()
+        },
+        onStatus: status => {
+          if (generation !== historyGeneration || activeConversation?.id !== id) return
+          const chatStatus = root.querySelector('#chat-status')
+          if (status === 'SUBSCRIBED') {
+            void fetchPage(id).then(page => {
+              if (generation !== historyGeneration || activeConversation?.id !== id) return
+              messages = mergeMessages(messages, page)
+              renderHistory()
+              if (chatStatus) chatStatus.textContent = ''
+            }).catch(() => {
+              if (generation === historyGeneration && activeConversation?.id === id && chatStatus) {
+                chatStatus.textContent = 'Conexão restabelecida; não foi possível sincronizar o histórico. Atualize a conversa.'
+              }
+            })
+          } else if (['CHANNEL_ERROR', 'TIMED_OUT', 'CLOSED'].includes(status)) {
+            if (chatStatus) chatStatus.textContent = 'Atualização em tempo real indisponível. O histórico pode ser atualizado manualmente.'
+          }
+        },
+      })
     } catch {
       if (generation !== historyGeneration) return
       history.innerHTML = '<p role="alert">Não foi possível carregar o histórico. Tente novamente.</p>'
@@ -219,12 +251,16 @@ export async function renderMessaging(root, user, supabase) {
   }, { passive: true })
   root.querySelector('#refresh-conversations').addEventListener('click', loadConversations)
   root.querySelector('#back-to-conversations').addEventListener('click', () => {
+    realtimeSubscription?.()
+    realtimeSubscription = null
     historyGeneration += 1
     activeConversation = null
     chatView.hidden = true
     placeholder.hidden = false
   })
   root.querySelector('#logout').addEventListener('click', async event => {
+    realtimeSubscription?.()
+    realtimeSubscription = null
     const button = event.currentTarget
     button.disabled = true
     const { error } = await supabase.auth.signOut()
@@ -235,4 +271,8 @@ export async function renderMessaging(root, user, supabase) {
   })
 
   await loadConversations()
+  window.addEventListener('pagehide', () => {
+    realtimeSubscription?.()
+    realtimeSubscription = null
+  }, { once: true })
 }
