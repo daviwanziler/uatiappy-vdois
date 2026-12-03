@@ -1,5 +1,6 @@
 import { supabase, isSupabaseConfigured } from './supabase.js'
 import { validateAdminProvisionInput, validateLoginInput } from './validation.js'
+import { renderMessageHistory } from './message-history.js'
 
 const root = document.querySelector('#app')
 let session = null
@@ -198,15 +199,105 @@ async function renderAdmin() {
   document.querySelector('#refresh').addEventListener('click', refresh)
   await refresh()
 }
-function renderEmployee() {
-  shell(`${header('Área do funcionário', session.user.email)}
-    <div data-feedback></div>
-    <section class="auth-card"><h2>Bem-vindo!</h2>
-      <p class="auth-description">Você está autenticado como funcionário.</p>
-      <p>${escapeHtml(session.user.email)}</p>
-      <p class="message message-warning">A área de conversas ainda não faz parte desta entrega.</p>
+async function loadEmployeeConversations() {
+  const { data: memberships, error: membershipError } = await supabase
+    .from('conversation_participants')
+    .select('conversation_id')
+    .eq('user_id', session.user.id)
+  if (membershipError) throw membershipError
+  const conversationIds = [...new Set((memberships ?? []).map(row => row.conversation_id).filter(Boolean))]
+  if (!conversationIds.length) return []
+
+  const { data: messages, error: messagesError } = await supabase
+    .from('messages')
+    .select('conversation_id, id, body, sender_id, created_at')
+    .in('conversation_id', conversationIds)
+    .order('created_at', { ascending: false })
+  if (messagesError) throw messagesError
+
+  const latestByConversation = new Map()
+  for (const item of messages ?? []) {
+    if (!latestByConversation.has(item.conversation_id)) latestByConversation.set(item.conversation_id, item)
+  }
+  return conversationIds.map(id => ({
+    id,
+    latest: latestByConversation.get(id) ?? null,
+  })).sort((left, right) => {
+    const leftDate = Date.parse(left.latest?.created_at ?? '')
+    const rightDate = Date.parse(right.latest?.created_at ?? '')
+    return (Number.isFinite(rightDate) ? rightDate : 0) - (Number.isFinite(leftDate) ? leftDate : 0)
+  })
+}
+
+function renderConversationList(conversations) {
+  if (!conversations.length) {
+    return '<div class="conversation-empty"><p>Você ainda não participa de conversas.</p></div>'
+  }
+  return `<ul class="conversation-list">${conversations.map(conversation => {
+    const preview = conversation.latest
+      ? escapeHtml(conversation.latest.body)
+      : 'Nenhuma mensagem ainda'
+    const time = conversation.latest ? escapeHtml(new Intl.DateTimeFormat('pt-BR', {
+      day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
+    }).format(new Date(conversation.latest.created_at))) : ''
+    return `<li><button class="conversation-item" type="button" data-conversation="${escapeHtml(conversation.id)}">
+      <span class="conversation-avatar" aria-hidden="true">U</span>
+      <span class="conversation-item-content"><strong>Conversa individual</strong><span class="conversation-preview">${preview}</span></span>
+      <span class="conversation-item-time">${time}</span>
+    </button></li>`
+  }).join('')}</ul>`
+}
+
+async function openConversation(conversationId) {
+  shell(`${header('Conversa', session.user.email)}
+    <section class="auth-card conversation-card">
+      <div class="conversation-heading"><button class="secondary-button" id="back-conversations" type="button">← Conversas</button><h2>Histórico de mensagens</h2></div>
+      <div id="conversation-feedback" role="status"><p>Carregando histórico…</p></div>
+      <div id="message-history" class="message-history" aria-live="polite"></div>
     </section>`)
   bindLogout()
+  document.querySelector('#back-conversations')?.addEventListener('click', renderEmployee)
+  const feedback = document.querySelector('#conversation-feedback')
+  const history = document.querySelector('#message-history')
+  try {
+    const { data, error } = await supabase.from('messages')
+      .select('id, conversation_id, sender_id, body, created_at')
+      .eq('conversation_id', conversationId)
+      .order('created_at', { ascending: true })
+      .order('id', { ascending: true })
+    if (error) throw error
+    feedback.innerHTML = ''
+    history.innerHTML = renderMessageHistory(data ?? [], session.user.id)
+  } catch {
+    feedback.innerHTML = message('Não foi possível carregar o histórico. Verifique sua conexão e tente novamente.')
+    history.innerHTML = '<button class="secondary-button" id="retry-history" type="button">Tentar novamente</button>'
+    document.querySelector('#retry-history')?.addEventListener('click', () => openConversation(conversationId))
+  }
+}
+
+async function renderEmployee() {
+  shell(`${header('Área do funcionário', session.user.email)}
+    <div data-feedback></div>
+    <section class="auth-card conversation-card">
+      <div class="section-heading"><div><h2>Conversas</h2><p class="auth-description">Histórico das suas conversas individuais.</p></div><button id="refresh-conversations" class="secondary-button" type="button">Atualizar</button></div>
+      <div id="conversation-list" aria-live="polite"><p>Carregando conversas…</p></div>
+    </section>`)
+  bindLogout()
+  const target = document.querySelector('#conversation-list')
+  async function refreshConversations() {
+    target.innerHTML = '<p role="status">Carregando conversas…</p>'
+    try {
+      const conversations = await loadEmployeeConversations()
+      target.innerHTML = renderConversationList(conversations)
+      target.querySelectorAll('[data-conversation]').forEach(button => {
+        button.addEventListener('click', () => openConversation(button.dataset.conversation))
+      })
+    } catch {
+      target.innerHTML = message('Não foi possível carregar suas conversas. Verifique a conexão e tente novamente.')
+    }
+  }
+  document.querySelector('#refresh-conversations')?.addEventListener('click', refreshConversations)
+  await refreshConversations()
 }
 async function render() {
   if (loading) return renderLoading()
